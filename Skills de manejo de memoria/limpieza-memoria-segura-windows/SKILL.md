@@ -59,7 +59,7 @@ Este es el procedimiento exacto que se ejecuta en cada limpieza completa de `C:`
 ### Fase 1 — Auditoría Física Real y Mapa de Procesos Vivos
 - Medir `C:` libre/usado/total, `pagefile.sys` e `hiberfil.sys` con `GetCompressedFileSizeW` (bytes físicos reales en disco, no tamaño lógico).
 - Ejecutar `audit --hours 24` para detectar exactamente qué chats o carpetas crecieron y cuáles siguen siendo usados por un proceso activo.
-- Leer dinámicamente todos los `.lnk` de `%USERPROFILE%\OneDrive\Desktop\*.lnk` para blindar sus destinos y directorios de trabajo.
+- Leer dinámicamente todos los `.lnk` de `~/Desktop\*.lnk` para blindar sus destinos y directorios de trabajo.
 
 ### Fase 2 — Blindaje de la Lista Sagrada
 - Verificar antes de cualquier borrado que queden **100% excluidos**: historiales de chat, código/contexto `<= 5 MB` dentro de `work\`/`scratch\`, carpetas `outputs\`, `.codex\.chatgpt-projects`, destinos `.lnk` activos, portafolio humano en `OneDrive\Documents\proyectos`, caché de `Fusion 360`, suites CAD/FEA y `C:\pagefile.sys`.
@@ -89,8 +89,8 @@ Este es el procedimiento exacto que se ejecuta en cada limpieza completa de `C:`
 | **Historial y contexto de chats** | `.claude\projects`, `.codex\sessions`, `thread_history_1.sqlite`, `state_5.sqlite`, `memories_1.sqlite`, `.codex\generated_images`, `.gemini\antigravity\conversations`, `transcript*.jsonl`, `.user_uploaded\`, artefactos `.md` en raíz |
 | **Contexto técnico en `work/` y `scratch/`** | Todos los archivos `<= 5 MB` con extensión `.py`, `.pyw`, `.ps1`, `.cmd`, `.bat`, `.sh`, `.cpp`, `.c`, `.cc`, `.cxx`, `.h`, `.hpp`, `.inl`, `.cs`, `.hlsl`, `.ush`, `.usf`, `.glsl`, `.vert`, `.frag`, `.uproject`, `.uplugin`, `.ini`, `.md`, `.txt`, `.json`, `.jsonl`, `.yaml`, `.yml`, `.toml`, `.xml`, `.csv`, `.tsv`, `.srt`, `.vtt`, `.ass`, `.html`, `.htm`, `.css`, `.js`, `.mjs`, `.ts`, `.tsx`, `.sql`, `.tex`, `.bib` |
 | **Entregables y proyectos IA** | Cualquier carpeta `outputs\` (y `pelicula jason`), `.codex\.chatgpt-projects` (`CAM claude`, `LiamCad`, `NURBSI`, etc.) |
-| **Aplicaciones activas del Escritorio** | Cualquier carpeta/archivo ancestro o descendiente de `TargetPath` o `WorkingDirectory` de los `.lnk` en `%USERPROFILE%\OneDrive\Desktop\*.lnk` (resuelto dinámicamente en tiempo de ejecución) |
-| **Portafolio humano y CAD** | `%USERPROFILE%\OneDrive\Documents\proyectos`, caché de `Autodesk Fusion 360`, suites `ANSYS Inc`, `SOLIDWORKS`, `Rhino 8 / Grasshopper`, `Mastercam 2027`, `KiCad 10.0`, `Blender` y cualquier `.sldprt`/`.sldasm`/`.3dm`/`.gh`/`.ghx`/`.f3d` |
+| **Aplicaciones activas del Escritorio** | Cualquier carpeta/archivo ancestro o descendiente de `TargetPath` o `WorkingDirectory` de los `.lnk` en `~/Desktop\*.lnk` (resuelto dinámicamente en tiempo de ejecución) |
+| **Portafolio humano y CAD** | `~/Documents\proyectos`, caché de `Autodesk Fusion 360`, suites `ANSYS Inc`, `SOLIDWORKS`, `Rhino 8 / Grasshopper`, `Mastercam 2027`, `KiCad 10.0`, `Blender` y cualquier `.sldprt`/`.sldasm`/`.3dm`/`.gh`/`.ghx`/`.f3d` |
 | **Sistema** | `C:\pagefile.sys` (memoria virtual de Windows) |
 | **Descargas** | `Downloads` solo se audita; **nunca** se borran archivos de `Downloads` salvo instrucción explícita del usuario |
 
@@ -120,7 +120,7 @@ uv run "<ruta_skill>\scripts\limpieza_memoria.py" clean-unreal --project "@BODY_
 
 ### 4. Compresión Transparente NTFS (sin borrar ni mover nada)
 ```powershell
-uv run "<ruta_skill>\scripts\limpieza_memoria.py" compress --targets "@BODY_DESIGN_ASTRA_ROOT@" "%USERPROFILE%\.codex\.chatgpt-projects\g-p-6ac716e533c4819191bda346baac0143\CAM claude" --apply --output "<out>\compact.json"
+uv run "<ruta_skill>\scripts\limpieza_memoria.py" compress --targets "@BODY_DESIGN_ASTRA_ROOT@" "~/.codex\.chatgpt-projects\g-p-6ac716e533c4819191bda346baac0143\CAM claude" --apply --output "<out>\compact.json"
 ```
 
 ### 5. Verificación Obligatoria del Escritorio (Siempre al final)
@@ -140,7 +140,7 @@ uv run "<ruta_skill>\scripts\limpieza_memoria.py" verify-shortcuts --fix-icons -
 | `clean-caches` | `[--include-recycle-bin] [--apply] --output <json>` | Limpia `uv\cache`, `pip\cache`, `npm-cache\_cacache`, `CrashDumps`, `NVIDIA\Downloader`, archivos `> 3 h` en `AppData\Local\Temp` y opcionalmente `C:\$Recycle.Bin`. |
 | `dedup` | `--domain <local|onedrive|both> [--min-mb <int>] [--apply] --output <json>` | Deduplicación de 3 etapas (`(ext, size)` → MD5 parcial 64 KB+64 KB → SHA-256 completo) usando *hardlinks* NTFS con respaldo/rollback `.dedup_tmp`, separando estrictamente rutas locales de `OneDrive`. |
 | `compress` | `--targets <rutas...> [--apply] --output <json>` | Ejecuta `compact.exe /c /s:<dir> /i /q` reportando GB sin comprimir y GB ganados por carpeta. |
-| `verify-shortcuts` | `[--fix-icons] --output <json>` | Valida todos los `.lnk` de `%USERPROFILE%\OneDrive\Desktop\*.lnk`; con `--fix-icons` reapunta íconos rotos al `.exe` destino y refresca la caché (`ie4uinit.exe -show`). |
+| `verify-shortcuts` | `[--fix-icons] --output <json>` | Valida todos los `.lnk` de `~/Desktop\*.lnk`; con `--fix-icons` reapunta íconos rotos al `.exe` destino y refresca la caché (`ie4uinit.exe -show`). |
 | `full-safe` | `--min-age-min <int> [--exclude-brain <id>] [--include-recycle-bin] [--apply] --output <json>` | Orquesta `audit` → `clean-ai` → `clean-caches` → `dedup --domain both` → `verify-shortcuts` en un solo reporte JSON unificado. |
 
 ---

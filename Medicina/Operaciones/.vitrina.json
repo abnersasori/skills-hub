@@ -1,0 +1,8 @@
+{
+ "titulo": "Operaciones",
+ "descripcion": "Seguí una intervención desde el problema hasta la recuperación. Cada escena enlaza la anatomía, la acción, la respuesta y el dato que ayuda a interpretarla.",
+ "ejemplo": "Bypass coronario   ·   En 1:06, seguí la mamaria hasta la subclavia. Volvé a buscar esa unión cuando cambie de recorrido la punta inferior.",
+ "acento": "#5fe3d6",
+ "video": "chat gpt/Medicina/Corazón/Bypass coronario/Operación · De la pared del pecho al corazón.mp4",
+ "boton": "Ver el trayecto   ·   4:23"
+}

@@ -30,7 +30,7 @@ if hasattr(sys.stderr, "reconfigure"):
 # Constantes sagradas y listas de proteccion
 # ---------------------------------------------------------------------------
 
-USER_HOME = Path(r"%USERPROFILE%")
+USER_HOME = Path(r"~")
 DESKTOP_DIR = USER_HOME / "OneDrive" / "Desktop"
 CODEX_DOCS_DIR = USER_HOME / "Documents" / "Codex"
 DOT_CODEX_DIR = USER_HOME / ".codex"
@@ -55,17 +55,17 @@ IMMUTABLE_DEDUP_EXTS = {
 }
 
 PROTECTED_PREFIXES = [
-    r"%USERPROFILE%\OneDrive\Documents\proyectos",
-    r"%USERPROFILE%\AppData\Local\Autodesk\Autodesk Fusion 360",
-    r"%USERPROFILE%\.codex\sessions",
-    r"%USERPROFILE%\.codex\thread_history_1.sqlite",
-    r"%USERPROFILE%\.codex\state_5.sqlite",
-    r"%USERPROFILE%\.codex\memories_1.sqlite",
-    r"%USERPROFILE%\.codex\generated_images",
-    r"%USERPROFILE%\.codex\.chatgpt-projects",
-    r"%USERPROFILE%\.claude\projects",
-    r"%USERPROFILE%\.gemini\antigravity\conversations",
-    r"%USERPROFILE%\OneDrive\Desktop\pelicula jason",
+    r"~/Documents\proyectos",
+    r"~/AppData/Local\Autodesk\Autodesk Fusion 360",
+    r"~/.codex\sessions",
+    r"~/.codex\thread_history_1.sqlite",
+    r"~/.codex\state_5.sqlite",
+    r"~/.codex\memories_1.sqlite",
+    r"~/.codex\generated_images",
+    r"~/.codex\.chatgpt-projects",
+    r"~/.claude\projects",
+    r"~/.gemini\antigravity\conversations",
+    r"~/Desktop\pelicula jason",
     r"C:\pagefile.sys",
 ]
 
@@ -305,7 +305,7 @@ def get_desktop_shortcuts() -> list[dict[str, Any]]:
     ps = r"""
 $ErrorActionPreference = 'SilentlyContinue'
 $sh = New-Object -ComObject WScript.Shell
-$items = @(Get-ChildItem -Path '%USERPROFILE%\OneDrive\Desktop' -Filter '*.lnk' | ForEach-Object {
+$items = @(Get-ChildItem -Path '~/Desktop' -Filter '*.lnk' | ForEach-Object {
     $s = $sh.CreateShortcut($_.FullName)
     [PSCustomObject]@{
         name        = $_.Name

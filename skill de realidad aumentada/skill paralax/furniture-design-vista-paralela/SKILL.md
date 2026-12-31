@@ -5,7 +5,7 @@ description: Reproducir el flujo aprobado de Casa 7 en Furniture Design al filma
 
 # Furniture Design · Vista paralela
 
-El usuario aprobó el recorrido de [Casa 7](<file:///%USERPROFILE%/Videos/chat%20gpt/Furniture%20Design/Casa%207.mp4>). Tomar como referencia la experiencia completa de la cocina Estilo E. Para una cocina distinta conservar su propio diseño, materiales, proporciones y mecanismos. La cocina café de Casa 13 permanece de solo lectura.
+El usuario aprobó el recorrido de [Casa 7](<file:///~/Videos/chat%20gpt/Furniture%20Design/Casa%207.mp4>). Tomar como referencia la experiencia completa de la cocina Estilo E. Para una cocina distinta conservar su propio diseño, materiales, proporciones y mecanismos. La cocina café de Casa 13 permanece de solo lectura.
 
 ## Qué mejora en una cocina
 

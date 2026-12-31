@@ -1,0 +1,4 @@
+interface:
+  display_name: "Anatomy Astra · Bypass coronario"
+  short_description: "Del tórax a la coronaria con instrumentos y evidencia"
+  default_prompt: "Usá $anatomy-astra-operaciones para retomar el bypass y mostrarme de dónde viene cada vaso, qué se mueve y cómo se comprueba el resultado."

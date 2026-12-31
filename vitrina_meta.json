@@ -1,5 +1,8 @@
 {
   "cat:skill de realidad aumentada": "assets/covers/fd-realidad-aumentada.png",
   "cat:skill de realidad aumentada/skill paralax": "assets/covers/fd-paralax.png",
-  "skill:skill de realidad aumentada/skill paralax/furniture-design-vista-paralela": "assets/covers/vista-casa-7.webp"
+  "skill:skill de realidad aumentada/skill paralax/furniture-design-vista-paralela": "assets/covers/vista-casa-7.webp",
+  "cat:Medicina": "assets/covers/astra-medicina.png",
+  "cat:Medicina/Operaciones": "assets/covers/astra-operaciones.png",
+  "skill:Medicina/Operaciones/anatomy-astra-operaciones": "assets/covers/astra-bypass.png"
 }
