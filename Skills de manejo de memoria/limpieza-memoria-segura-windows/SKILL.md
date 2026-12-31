@@ -46,9 +46,38 @@ Todos los comandos mutadores del script [limpieza_memoria.py](./scripts/limpieza
 
 ### 5. Auto-Limpieza Obligatoria al Cerrar Cada Tarea Pesada
 - Antes de responder `"listo"` o `"terminado"` en una tarea de video, Unreal, simulación o entrenamiento:
-  1. Medir el peso físico real de su propia carpeta `work\` o `scratch\`.
-  2. Eliminar sus binarios temporales intermedios ya consumidos (sin tocar `outputs\`, historial del chat ni archivos de código/contexto `<= 5 MB`).
-  3. Verificar con `verify-shortcuts` que todos los accesos directos e íconos del Escritorio sigan intactos (`BAD_TARGET=0 | BAD_ICON=0`).
+  1. Mover todo resultado que NO deba borrarse a `outputs\` o `NO_BORRAR\` (o crear un archivo candado `.NO_BORRAR` en esa carpeta).
+  2. Medir el peso físico real de su propia carpeta `work\` o `scratch\`.
+  3. Eliminar sus binarios temporales intermedios ya consumidos (sin tocar `outputs\`, `NO_BORRAR\`, imágenes curadas `< 40`, historial del chat ni archivos de código/contexto `<= 5 MB`).
+  4. Verificar con `verify-shortcuts` que todos los accesos directos e íconos del Escritorio sigan intactos (`BAD_TARGET=0 | BAD_ICON=0`).
+
+---
+
+## Protocolo de Carpetas Intocables (`NO_BORRAR\` y Archivo Candado `.NO_BORRAR`)
+
+> **CÓMO LE DICE UN AGENTE (CODEX, CLAUDE O GEMINI) A LA LIMPIEZA QUE ALGO NO SE TOCA:**
+> Este sistema está implementado directamente en [limpieza_memoria.py](./scripts/limpieza_memoria.py). Si el usuario pide guardar un resultado o una carpeta con imágenes/renders aprobados, el agente **DEBE** blindarlo con cualquiera de estas dos señales (o ambas):
+
+### Opción 1 — Carpetas Sagradas por Nombre (100% Intocables)
+Cualquier carpeta llamada (sin importar mayúsculas/minúsculas ni nivel de profundidad, incluso dentro de `work\` o `scratch\`):
+- `outputs\`
+- `NO_BORRAR\`
+- `FINAL\`
+- `ENTREGABLES\`
+- `IMAGENES_CLAVE\`
+
+Todo archivo y subcarpeta dentro de ellas queda **bloqueado automáticamente** contra borrado.
+
+### Opción 2 — Archivo Candado `.NO_BORRAR` (o `NO_BORRAR.txt`)
+Para blindar **cualquier carpeta ya existente sin moverla**, el agente crea un archivo llamado **`.NO_BORRAR`** (o **`NO_BORRAR.txt`**) dentro de esa carpeta con una línea describiendo qué protege:
+```text
+Resultado aprobado: imágenes finales generadas en ChatGPT — NO BORRAR
+```
+En cuanto `limpieza_memoria.py` detecta `.NO_BORRAR` o `NO_BORRAR.txt` en esa carpeta o en cualquier ancestro, **omite toda esa rama por completo** durante `clean-ai` y `clean-unreal`.
+
+### Opción 3 — Protección Automática de Imágenes Curadas (`< 40` archivos)
+- Dentro de `work\` y `scratch\`, **cualquier carpeta que contenga menos de `40` imágenes** (`.png`, `.jpg`, `.jpeg`, `.webp`) se trata automáticamente como imágenes de referencia o resultados de ChatGPT y **se conserva intacta**.
+- Solo se limpian automáticamente secuencias masivas de fotogramas de render (`>= 40` imágenes en la misma carpeta) y binarios temporales (`.pak`, `.pch`, `.pcm`, `.raw`, `.npy`, `.ppm`).
 
 ---
 
@@ -88,7 +117,8 @@ Este es el procedimiento exacto que se ejecuta en cada limpieza completa de `C:`
 | :--- | :--- |
 | **Historial y contexto de chats** | `.claude\projects`, `.codex\sessions`, `thread_history_1.sqlite`, `state_5.sqlite`, `memories_1.sqlite`, `.codex\generated_images`, `.gemini\antigravity\conversations`, `transcript*.jsonl`, `.user_uploaded\`, artefactos `.md` en raíz |
 | **Contexto técnico en `work/` y `scratch/`** | Todos los archivos `<= 5 MB` con extensión `.py`, `.pyw`, `.ps1`, `.cmd`, `.bat`, `.sh`, `.cpp`, `.c`, `.cc`, `.cxx`, `.h`, `.hpp`, `.inl`, `.cs`, `.hlsl`, `.ush`, `.usf`, `.glsl`, `.vert`, `.frag`, `.uproject`, `.uplugin`, `.ini`, `.md`, `.txt`, `.json`, `.jsonl`, `.yaml`, `.yml`, `.toml`, `.xml`, `.csv`, `.tsv`, `.srt`, `.vtt`, `.ass`, `.html`, `.htm`, `.css`, `.js`, `.mjs`, `.ts`, `.tsx`, `.sql`, `.tex`, `.bib` |
-| **Entregables y proyectos IA** | Cualquier carpeta `outputs\` (y `pelicula jason`), `.codex\.chatgpt-projects` (`CAM claude`, `LiamCad`, `NURBSI`, etc.) |
+| **Entregables y carpetas candado** | Cualquier carpeta llamada `outputs\`, `NO_BORRAR\`, `FINAL\`, `ENTREGABLES\`, `IMAGENES_CLAVE\`, cualquier carpeta con archivo `.NO_BORRAR` / `NO_BORRAR.txt`, `pelicula jason` y `.codex\.chatgpt-projects` (`CAM claude`, `LiamCad`, `NURBSI`, etc.) |
+| **Imágenes curadas dentro de `work\`/`scratch\`** | Cualquier subcarpeta con `< 40` archivos `.png`/`.jpg`/`.jpeg`/`.webp` (solo se depuran volcados masivos `>= 40` fotogramas o `.ppm`) |
 | **Aplicaciones activas del Escritorio** | Cualquier carpeta/archivo ancestro o descendiente de `TargetPath` o `WorkingDirectory` de los `.lnk` en `~/Desktop\*.lnk` (resuelto dinámicamente en tiempo de ejecución) |
 | **Portafolio humano y CAD** | `~/Documents\proyectos`, caché de `Autodesk Fusion 360`, suites `ANSYS Inc`, `SOLIDWORKS`, `Rhino 8 / Grasshopper`, `Mastercam 2027`, `KiCad 10.0`, `Blender` y cualquier `.sldprt`/`.sldasm`/`.3dm`/`.gh`/`.ghx`/`.f3d` |
 | **Sistema** | `C:\pagefile.sys` (memoria virtual de Windows) |

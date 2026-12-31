@@ -1,0 +1,6 @@
+{
+  "titulo": "Agentes",
+  "descripcion": "Técnicas para ejecutar y comprobar tareas con agentes locales. Cada prueba separa lo que hizo el modelo de lo que calculó el software.",
+  "ejemplo": "Qwen 3.5 2B    ·    Desde una orden hasta una casa en 3D. Incluye un modo para elegir la pared y los acabados de la cocina.",
+  "acento": "#76ebdb"
+}

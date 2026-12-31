@@ -1,0 +1,5 @@
+interface:
+  display_name: "Conexión entre sistemas y realidad aumentada"
+  short_description: "Mostrá el trayecto, la señal y su evidencia en 3D"
+  brand_color: "#37DCCA"
+  default_prompt: "Usá $conexion-entre-sistemas-y-realidad-aumentada para mostrar en el modelo el origen, la conexión y la señal que comprueba el efecto."

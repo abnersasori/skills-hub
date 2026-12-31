@@ -1,0 +1,5 @@
+interface:
+  display_name: "Vista del principiante"
+  short_description: "Encontrá el primer salto y probá si se entiende"
+  brand_color: "#50DFCF"
+  default_prompt: "Usá $vista-del-principiante para revisar este material sin dar por sabida la respuesta. Indicá el primer salto, proponé el cambio más pequeño y prepará una prueba sin pistas."

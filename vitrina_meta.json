@@ -4,5 +4,13 @@
   "skill:skill de realidad aumentada/skill paralax/furniture-design-vista-paralela": "assets/covers/vista-casa-7.webp",
   "cat:Medicina": "assets/covers/astra-medicina.png",
   "cat:Medicina/Operaciones": "assets/covers/astra-operaciones.png",
-  "skill:Medicina/Operaciones/anatomy-astra-operaciones": "assets/covers/astra-bypass.png"
+  "skill:Medicina/Operaciones/anatomy-astra-operaciones": "assets/covers/astra-bypass.png",
+  "cat:Inference Engineering": "assets/covers/ie-inferencia.png",
+  "cat:Inference Engineering/Graph RAG": "assets/covers/ie-grafo.png",
+  "skill:Inference Engineering/Graph RAG/graph-rag-sistemas": "assets/covers/ie-preguntas.png",
+  "skill:Inference Engineering/conexion-entre-sistemas-y-realidad-aumentada": "assets/covers/ie-conexion.png",
+  "skill:Inference Engineering/vista-del-principiante": "assets/covers/ie-principiante.png",
+  "cat:Agentes": "assets/covers/ag-agentes.png",
+  "cat:Agentes/Descomposición de tareas con restricciones": "assets/covers/ag-restricciones.png",
+  "skill:Agentes/Descomposición de tareas con restricciones/dividir-y-verificar-tareas": "assets/covers/ag-verificar.png"
 }

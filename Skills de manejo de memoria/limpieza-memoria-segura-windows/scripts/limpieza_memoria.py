@@ -49,6 +49,11 @@ KEEP_CONTEXT_EXTS = {
 
 MAX_KEEP_CONTEXT_BYTES = 5 * 1024 * 1024  # 5 MB
 
+PROTECTED_DIR_NAMES = {"outputs", "no_borrar", "final", "entregables", "imagenes_clave"}
+LOCK_MARKER_FILES = {".no_borrar", "no_borrar.txt"}
+IMAGE_CURATED_EXTS = {".png", ".jpg", ".jpeg", ".webp"}
+FRAME_DUMP_THRESHOLD = 40  # <40 imagenes en una carpeta = curadas/referencia (NO borrar)
+
 IMMUTABLE_DEDUP_EXTS = {
     ".glb", ".bc7", ".mp4", ".mov", ".zip", ".pak", ".ucas", ".utoc",
     ".onnx", ".onnx_data", ".pdf", ".tif", ".lut", ".a", ".dll", ".pyd",
@@ -105,6 +110,8 @@ DEDUP_LOCAL_ROOTS = [
     str(USER_HOME / "Documents" / "Proyecto claude ingenieria civil"),
     str(USER_HOME / "Documents" / "Anatomy Astra"),
     str(USER_HOME / "Documents" / "Anatomy Astra - Versiones"),
+    str(USER_HOME / "Documents" / "Claude Hipersimulator"),
+    str(USER_HOME / "Documents" / "Trabajo bueno - Claude Hipersimulator"),
 ]
 
 DEDUP_ONEDRIVE_ROOTS = [
@@ -253,7 +260,40 @@ def overlaps_path(a: str, b: str) -> bool:
 
 def is_outputs_path(path: str) -> bool:
     np = norm_win(path)
-    return np.endswith("\\outputs") or "\\outputs\\" in np
+    parts = [seg for seg in np.split("\\") if seg]
+    return any(seg in PROTECTED_DIR_NAMES for seg in parts)
+
+
+def has_lock_marker(path: str) -> str | None:
+    """Detecta carpeta protegida por nombre o archivo candado .NO_BORRAR / NO_BORRAR.txt en path o ancestros."""
+    cur = strip_lp(os.path.abspath(strip_lp(path)))
+    stop = norm_win(str(USER_HOME))
+    # Primero comprobar segmentos de nombre sagrados
+    parts = [seg for seg in norm_win(cur).split("\\") if seg]
+    for seg in parts:
+        if seg in PROTECTED_DIR_NAMES:
+            return f"protected_dir_name:{seg}"
+    # Subir hasta USER_HOME (o raiz de unidad) buscando archivo candado
+    seen: set[str] = set()
+    while True:
+        nc = norm_win(cur)
+        if not nc or nc in seen:
+            break
+        seen.add(nc)
+        try:
+            if os.path.isdir(lp(cur)):
+                for name in os.listdir(lp(cur)):
+                    if name.lower() in LOCK_MARKER_FILES:
+                        return f"lock_file:{os.path.join(cur, name)}"
+        except OSError:
+            pass
+        if nc == stop:
+            break
+        parent = os.path.dirname(cur)
+        if parent == cur:
+            break
+        cur = parent
+    return None
 
 
 def is_protected_path(path: str, lnk_paths: list[str] | None = None) -> tuple[bool, str]:
@@ -261,8 +301,9 @@ def is_protected_path(path: str, lnk_paths: list[str] | None = None) -> tuple[bo
     for pre in PROTECTED_PREFIXES:
         if is_under_or_equal(np, pre):
             return True, f"protected_prefix:{pre}"
-    if is_outputs_path(np):
-        return True, "outputs_dir"
+    lock_reason = has_lock_marker(np)
+    if lock_reason:
+        return True, lock_reason
     if lnk_paths:
         for lp_item in lnk_paths:
             if lp_item and overlaps_path(np, lp_item):
@@ -649,6 +690,23 @@ def cmd_clean_ai(args: argparse.Namespace) -> dict[str, Any]:
         for dp, dns, fns in os.walk(lp(target_dir), topdown=False):
             if is_dir_reparse(dp):
                 continue
+            # Proteger cualquier subcarpeta sagrada o con archivo candado .NO_BORRAR / NO_BORRAR.txt
+            if has_lock_marker(dp):
+                for f in fns:
+                    fp = os.path.join(dp, f)
+                    try:
+                        st = os.lstat(fp)
+                        if not is_cloud_only(st):
+                            d_kept_files += 1
+                            d_kept_bytes += phys_size(fp)
+                    except OSError:
+                        pass
+                continue
+            # Proteger imagenes curadas / de referencia (< FRAME_DUMP_THRESHOLD en una carpeta)
+            img_count_in_dir = sum(
+                1 for fn in fns if os.path.splitext(fn)[1].lower() in IMAGE_CURATED_EXTS
+            )
+            protect_curated_imgs = 0 < img_count_in_dir < FRAME_DUMP_THRESHOLD
             for f in fns:
                 fp = os.path.join(dp, f)
                 try:
@@ -656,6 +714,11 @@ def cmd_clean_ai(args: argparse.Namespace) -> dict[str, Any]:
                     if is_cloud_only(st):
                         continue
                     psz = phys_size(fp)
+                    ext = os.path.splitext(f)[1].lower()
+                    if protect_curated_imgs and ext in IMAGE_CURATED_EXTS:
+                        d_kept_files += 1
+                        d_kept_bytes += psz
+                        continue
                     if not classify_reclaimable_file(fp, st):
                         d_kept_files += 1
                         d_kept_bytes += psz
@@ -854,11 +917,15 @@ def cmd_clean_unreal(args: argparse.Namespace) -> dict[str, Any]:
         if any(overlaps_path(cp, lp_item) for lp_item in lnk_paths):
             skipped.append({"path": cp, "reason": "desktop_lnk_target"})
             continue
+        lock_r = has_lock_marker(cp)
+        if lock_r:
+            skipped.append({"path": cp, "reason": lock_r})
+            continue
         b = 0
         n = 0
         fail = 0
         for dp, dns, fns in os.walk(lp(cp), topdown=False):
-            if is_dir_reparse(dp):
+            if is_dir_reparse(dp) or has_lock_marker(dp):
                 continue
             for f in fns:
                 fp = os.path.join(dp, f)

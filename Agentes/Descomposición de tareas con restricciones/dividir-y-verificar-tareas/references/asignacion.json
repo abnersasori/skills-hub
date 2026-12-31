@@ -1,0 +1,32 @@
+{
+  "capacidad": {
+    "sala silenciosa": 1,
+    "sala con mesa": 1,
+    "sala de luz natural": 1,
+    "sala de fondo neutro": 1
+  },
+  "tareas": [
+    {
+      "nombre": "foto",
+      "opciones": [
+        "sala silenciosa",
+        "sala con mesa",
+        "sala de luz natural",
+        "sala de fondo neutro"
+      ]
+    },
+    {
+      "nombre": "entrevista",
+      "opciones": [
+        "sala silenciosa"
+      ]
+    },
+    {
+      "nombre": "demostración",
+      "opciones": [
+        "sala con mesa"
+      ]
+    }
+  ],
+  "elegidas": []
+}

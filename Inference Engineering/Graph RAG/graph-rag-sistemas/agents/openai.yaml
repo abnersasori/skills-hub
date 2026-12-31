@@ -1,0 +1,6 @@
+interface:
+  display_name: "Graph RAG · Inferencia recursiva"
+  short_description: "Conecta dos preguntas con evidencia de un sistema"
+  brand_color: "#27B7AA"
+  default_prompt: "Usá $graph-rag-sistemas para investigar esta duda. Partí de lo que se observa, formulá la pregunta que falta y volvé con una respuesta verificable."
+

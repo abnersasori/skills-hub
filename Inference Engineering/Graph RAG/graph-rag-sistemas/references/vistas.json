@@ -1,0 +1,168 @@
+{
+  "version": 1,
+  "casos": {
+    "bypass": {
+      "ambito": "Anatomy Astra · bypass con arteria torácica interna izquierda in situ · recorrido documentado",
+      "modo": "Recreación anatómica de Anatomy Astra. Los puntos de flujo de la escena son ilustrativos.",
+      "ancla": "bypass trayecto 6",
+      "identidad": "Torácica interna izquierda del mismo modelo",
+      "pregunta": "¿Cómo puede llegar sangre al corazón si se liberó parte de la arteria?",
+      "pieza": "ruta",
+      "dato": "caudal",
+      "puertos": [
+        {
+          "id": "injerto",
+          "desde": "Subclavia izquierda",
+          "canal": "Torácica interna izquierda del ejemplo",
+          "hasta": "Descendente anterior más allá de la estrechez",
+          "variable": "Caudal de sangre por el injerto",
+          "unidad": "mL/min"
+        }
+      ],
+      "planos": [
+        {
+          "id": "pared",
+          "contexto": "Pared anterior, esternón y cartílagos",
+          "control": "bypass trayecto 6",
+          "semantica": "Ubicá el vaso antes de moverlo."
+        },
+        {
+          "id": "origen",
+          "contexto": "Pared, subclavia y extremo superior",
+          "control": "bypass trayecto 7",
+          "semantica": "Señalá qué alimenta la arteria."
+        },
+        {
+          "id": "unido",
+          "contexto": "Conservar la referencia de la parte superior",
+          "control": "bypass trayecto 13",
+          "semantica": "Seguí el extremo que permanece conectado."
+        },
+        {
+          "id": "llegada",
+          "contexto": "Coronaria, placa y extremo libre",
+          "control": "bypass trayecto 16",
+          "semantica": "Comprobá en qué lado de la estrechez queda la unión y continuá hasta la frase 18 para reconocer la conexión interior."
+        },
+        {
+          "id": "ruta",
+          "contexto": "Injerto y trayecto de la coronaria",
+          "control": "bypass dos_vias",
+          "semantica": "Seguí las dos rutas con la obstrucción aún visible."
+        },
+        {
+          "id": "caudal",
+          "contexto": "El mismo vaso y el instrumento que lo rodea",
+          "control": "bypass sensor",
+          "semantica": "Avanzá a la frase 3 para ver la sonda alrededor del vaso. En la frase 6 se explica la estimación de caudal. Distinguí la señal didáctica de una medición individual."
+        }
+      ],
+      "si_falta": "Señalar el recorrido anatómico y distinguir los valores del modelo. No asignar una medición a una persona.",
+      "comparar": "Volver al origen sobre la pared y seguir la misma arteria en sentido inverso. Si se desconoce el caudal, conservar la incógnita."
+    },
+    "circuito": {
+      "ambito": "Circuito B · unidad 7 · 10:00 · versión 1",
+      "modo": "Plan de visualización de un circuito sintético. Las señales son ejemplos.",
+      "ancla": "Controlador B · unidad 7 · 10:00",
+      "identidad": "Lazo B de la unidad 7",
+      "pregunta": "¿La orden de encender la bomba confirma que circula agua?",
+      "pieza": "orden",
+      "dato": "circulacion",
+      "puertos": [
+        {
+          "id": "mando",
+          "desde": "Controlador B",
+          "canal": "RUN_CMD",
+          "hasta": "Accionamiento de la bomba",
+          "variable": "Solicitud de marcha",
+          "unidad": "bit"
+        },
+        {
+          "id": "retorno",
+          "desde": "Salida del intercambiador",
+          "canal": "Tubería B",
+          "hasta": "Retorno al depósito",
+          "variable": "Caudal a través de FT-7",
+          "unidad": "L/min"
+        }
+      ],
+      "planos": [
+        {
+          "id": "marca",
+          "contexto": "Panel y cable de la bomba",
+          "control": "Seleccionar B.RUN_CMD",
+          "semantica": "Mantener visible el reloj de las 10:00."
+        },
+        {
+          "id": "orden",
+          "contexto": "Controlador y accionamiento",
+          "control": "Seguir el cable hasta su destino",
+          "semantica": "Identificar hasta dónde llega la evidencia de encendido."
+        },
+        {
+          "id": "instrumento",
+          "contexto": "Retorno y derivaciones del circuito",
+          "control": "Resaltar FT-7",
+          "semantica": "Conservar a la vista la rama vecina y mostrar por qué FT-8 mediría otra cosa."
+        },
+        {
+          "id": "circulacion",
+          "contexto": "Caudalímetro y tramo de retorno",
+          "control": "Comparar escenarios para el mismo instante",
+          "semantica": "Usar los registros pertinentes. Si se contradicen, mostrar ambos sin promediarlos."
+        }
+      ],
+      "si_falta": "Mostrar la orden que se recibió y el sensor FT-7 pendiente. No animar movimiento confirmado de agua.",
+      "comparar": "Volver al mismo encuadre con la orden intacta y cambiar únicamente la evidencia del medidor."
+    },
+    "reservas": {
+      "ambito": "Servicio v3 · solicitud 82 · mensaje m70",
+      "modo": "Plan de visualización de eventos simulados.",
+      "ancla": "Panel de reservas · solicitud 82",
+      "identidad": "82 · e42 · m70",
+      "pregunta": "¿Una reserva confirmada demuestra que llegó la notificación?",
+      "pieza": "reserva",
+      "dato": "entrega",
+      "puertos": [
+        {
+          "id": "evento",
+          "desde": "Servicio de reservas",
+          "canal": "Evento e42",
+          "hasta": "Cola de avisos",
+          "variable": "Identificador de evento",
+          "unidad": "id"
+        },
+        {
+          "id": "mensaje",
+          "desde": "Cola de avisos",
+          "canal": "m70",
+          "hasta": "Proveedor de correo",
+          "variable": "Estado del mensaje",
+          "unidad": "estado"
+        }
+      ],
+      "planos": [
+        {
+          "id": "reserva",
+          "contexto": "Panel y registro de reserva",
+          "control": "Seguir la solicitud 82",
+          "semantica": "Señalar e42."
+        },
+        {
+          "id": "seguimiento",
+          "contexto": "Cola, consumidor y proveedor",
+          "control": "Seguir e42 hasta m70",
+          "semantica": "Conservar la solicitud 83 atenuada para distinguir rutas."
+        },
+        {
+          "id": "entrega",
+          "contexto": "Registro del proveedor",
+          "control": "Consultar m70",
+          "semantica": "Distinguir el intento de envío de la entrega del mensaje."
+        }
+      ],
+      "si_falta": "Terminar la línea en el último evento respaldado. Dejar pendiente la entrega y mostrar la lectura que falta.",
+      "comparar": "Conservar el identificador m70 y comparar el resultado sin acuse y con acuse."
+    }
+  }
+}

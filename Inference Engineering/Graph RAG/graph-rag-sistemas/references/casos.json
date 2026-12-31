@@ -1,0 +1,377 @@
+{
+  "formato": 1,
+  "sistemas": {
+    "circuito": {
+      "ambito": "Circuito B · unidad 7 · 10:00 · versión 1",
+      "alcance": "Ejemplo ficticio de refrigeración. Las lecturas simuladas muestran cómo cambia una respuesta al cambiar la evidencia.",
+      "preguntas": [
+        "orden",
+        "circulacion"
+      ],
+      "nodos": {
+        "marca": {
+          "pregunta": "¿Qué indica el bit RUN_CMD de B a las 10:00?",
+          "si": "El bit de orden B.RUN_CMD vale 1."
+        },
+        "mapa": {
+          "pregunta": "¿Ese bit indica una orden o una medida de giro?",
+          "si": "En este controlador RUN_CMD representa la solicitud de marcha."
+        },
+        "orden": {
+          "pregunta": "¿Qué demuestra que se encienda el indicador de la bomba?",
+          "si": "El controlador pidió marcha. Todavía hay que comprobar qué circula."
+        },
+        "instrumento": {
+          "pregunta": "¿El medidor FT-7 corresponde al retorno de este circuito?",
+          "si": "FT-7 mide el retorno de B en litros por minuto."
+        },
+        "muestra": {
+          "pregunta": "¿Hay una lectura válida de FT-7 en ese mismo instante?",
+          "si": "FT-7 entregó una lectura válida en el instante de estudio."
+        },
+        "positivo": {
+          "pregunta": "¿FT-7 indica un caudal positivo en este instante?",
+          "si": "La lectura de caudal supera el cero del ejemplo.",
+          "no": "El medidor registra cero en el ejemplo."
+        },
+        "medida": {
+          "pregunta": "¿Se puede atribuir la lectura a esta rama y a ese instante?",
+          "si": "La medida corresponde al retorno y al instante indicados."
+        },
+        "circulacion": {
+          "pregunta": "¿Se puede confirmar que circula agua por el retorno de la bomba?",
+          "si": "Se observó caudal positivo en el retorno de B. Esto no cuantifica el calor transferido.",
+          "no": "El instrumento marcó cero en ese instante. No alcanza para identificar la causa."
+        }
+      },
+      "fuentes": {
+        "plano": "Plano sintético B7, revisión 1. FT-7 está en el retorno de B. FT-8 corresponde a otra rama.",
+        "panel": "Pantalla simulada del controlador. A las 10:00 B.RUN_CMD vale 1.",
+        "diccionario": "Mapa de señales versión 1. El indicador copia la orden RUN_CMD del controlador.",
+        "regla": "Criterio de esta demostración. Se requiere la identidad del medidor, una muestra válida y su valor en el instante pedido.",
+        "positivo": "Registro sintético A. B, FT-7, 10:00, calidad válida, 2,4 L/min.",
+        "cero": "Registro sintético B. B, FT-7, 10:00, calidad válida, 0,0 L/min.",
+        "anterior": "Registro sintético de las 09:59. B, FT-7, calidad válida, 2,4 L/min."
+      },
+      "hechos": [
+        [
+          "marca",
+          "panel"
+        ],
+        [
+          "mapa",
+          "diccionario"
+        ],
+        [
+          "instrumento",
+          "plano"
+        ],
+        [
+          "positivo",
+          "anterior",
+          "Circuito B · unidad 7 · 09:59 · versión 1"
+        ],
+        [
+          "muestra",
+          "anterior",
+          "Circuito B · unidad 7 · 09:59 · versión 1"
+        ]
+      ],
+      "escenarios": {
+        "base": [],
+        "con_caudal": [
+          [
+            "muestra",
+            "positivo"
+          ],
+          [
+            "positivo",
+            "positivo"
+          ]
+        ],
+        "cero": [
+          [
+            "muestra",
+            "cero"
+          ],
+          [
+            "!positivo",
+            "cero"
+          ]
+        ],
+        "discrepancia": [
+          [
+            "muestra",
+            "positivo"
+          ],
+          [
+            "positivo",
+            "positivo"
+          ],
+          [
+            "muestra",
+            "cero"
+          ],
+          [
+            "!positivo",
+            "cero"
+          ]
+        ]
+      },
+      "reglas": [
+        {
+          "si": [
+            "marca",
+            "mapa"
+          ],
+          "entonces": "orden",
+          "fuente": "diccionario"
+        },
+        {
+          "si": [
+            "instrumento",
+            "muestra"
+          ],
+          "entonces": "medida",
+          "fuente": "regla"
+        },
+        {
+          "si": [
+            "medida",
+            "positivo"
+          ],
+          "entonces": "circulacion",
+          "fuente": "regla"
+        },
+        {
+          "si": [
+            "medida",
+            "!positivo"
+          ],
+          "entonces": "!circulacion",
+          "fuente": "regla"
+        }
+      ]
+    },
+    "bypass": {
+      "ambito": "Anatomy Astra · bypass con arteria torácica interna izquierda in situ · recorrido documentado",
+      "alcance": "Modelo educativo de una variante específica. El caudal real de una persona queda fuera del ejemplo.",
+      "preguntas": [
+        "propia",
+        "ruta"
+      ],
+      "nodos": {
+        "pared": {
+          "pregunta": "¿Dónde estaba el vaso antes de moverlo?",
+          "si": "Se ve una arteria en la cara interna de la pared del pecho."
+        },
+        "identidad": {
+          "pregunta": "¿Es el mismo vaso a lo largo del recorrido?",
+          "si": "La marca acompaña a la torácica interna izquierda al cambiar de posición."
+        },
+        "propia": {
+          "pregunta": "¿Ese vaso ya estaba en el cuerpo o se añadió un tubo?",
+          "si": "La arteria usada en este ejemplo ya estaba en la pared del pecho."
+        },
+        "origen": {
+          "pregunta": "¿Dónde empieza la arteria del ejemplo?",
+          "si": "La torácica interna izquierda nace aquí de la subclavia izquierda."
+        },
+        "unido": {
+          "pregunta": "¿Qué extremo queda conectado al liberar el vaso?",
+          "si": "El extremo cercano al origen permanece unido."
+        },
+        "entrada": {
+          "pregunta": "¿De dónde podría llegar sangre al injerto?",
+          "si": "Se conserva una vía de entrada desde la subclavia izquierda."
+        },
+        "llegada": {
+          "pregunta": "¿Dónde termina el extremo que se liberó?",
+          "si": "Se une a la coronaria después del estrechamiento."
+        },
+        "ruta": {
+          "pregunta": "¿Cómo podría llegar la sangre al corazón si separaron la arteria?",
+          "si": "Se conserva la entrada desde la subclavia y se redirige el extremo libre a la coronaria más allá de la estrechez. Hay continuidad anatómica."
+        },
+        "caudal": {
+          "pregunta": "¿Qué caudal real se midió en ese injerto?",
+          "si": "Existe una medición independiente de caudal para ese injerto."
+        }
+      },
+      "fuentes": {
+        "vista": "Anatomy Astra · bypass trayecto 6 y 7. La arteria de la pared y su origen antes de liberar el extremo inferior.",
+        "seguimiento": "Anatomy Astra · bypass trayecto 12 a 15. Se sigue la marca de la misma arteria y su extremo conectado.",
+        "union": "Anatomy Astra · bypass trayecto 17 a 20. La unión queda después de la estrechez.",
+        "anatomia": "NCBI Bookshelf, Coronary Artery Bypass Graft. https://www.ncbi.nlm.nih.gov/books/NBK507836/",
+        "puente": "Cleveland Clinic, Surgical Decision-Making Series, p. 12. https://my.clevelandclinic.org/departments/heart/medical-professionals/~/-/scassets/40edcbce88a94a968cf2c4d49510671c.ashx#page=12"
+      },
+      "hechos": [
+        [
+          "pared",
+          "vista"
+        ],
+        [
+          "identidad",
+          "seguimiento"
+        ],
+        [
+          "origen",
+          "vista"
+        ],
+        [
+          "unido",
+          "seguimiento"
+        ],
+        [
+          "llegada",
+          "union"
+        ]
+      ],
+      "reglas": [
+        {
+          "si": [
+            "pared",
+            "identidad"
+          ],
+          "entonces": "propia",
+          "fuente": "anatomia"
+        },
+        {
+          "si": [
+            "propia",
+            "origen",
+            "unido"
+          ],
+          "entonces": "entrada",
+          "fuente": "puente"
+        },
+        {
+          "si": [
+            "entrada",
+            "llegada"
+          ],
+          "entonces": "ruta",
+          "fuente": "puente"
+        }
+      ],
+      "escenarios": {
+        "base": []
+      }
+    },
+    "reservas": {
+      "ambito": "Servicio v3 · solicitud 82 · mensaje m70",
+      "alcance": "Sistema ficticio de reservas con dos solicitudes en el mismo minuto.",
+      "preguntas": [
+        "reserva",
+        "entrega"
+      ],
+      "nodos": {
+        "evento": {
+          "pregunta": "¿Qué evento respalda la confirmación?",
+          "si": "La solicitud 82 produjo e42, un evento de reserva guardada."
+        },
+        "reserva": {
+          "pregunta": "¿Por qué la reserva 82 figura confirmada?",
+          "si": "El panel confirma el registro de la reserva 82."
+        },
+        "cola": {
+          "pregunta": "¿Qué mensaje corresponde a la solicitud 82?",
+          "si": "El evento e42 se encoló como m70."
+        },
+        "seguimiento": {
+          "pregunta": "¿El mensaje consultado corresponde a esa reserva?",
+          "si": "El identificador que debe rastrearse es m70."
+        },
+        "intento": {
+          "pregunta": "¿Cómo terminó el primer intento para m70?",
+          "si": "El intento 1 de m70 agotó su tiempo de espera."
+        },
+        "recibo": {
+          "pregunta": "¿Se recibió el estado de entrega del mensaje m70?",
+          "si": "El proveedor informó entrega de m70.",
+          "no": "El proveedor informó fallo definitivo de m70."
+        },
+        "entrega": {
+          "pregunta": "¿El aviso de correo de la reserva 82 se entregó?",
+          "si": "El proveedor informó la entrega del mensaje de la reserva 82.",
+          "no": "El proveedor indicó que no pudo entregar el mensaje de la reserva 82."
+        }
+      },
+      "fuentes": {
+        "manual": "Contrato de ejemplo v3, sección 2. ReservaGuardada alimenta al panel. El estado del aviso se obtiene por el ID de mensaje.",
+        "registro": "Bitácora sintética de reservas, 09:12:04. Solicitud 82, ReservaGuardada, e42.",
+        "mensajes": "Registro de cola, 09:12:05. e42 encolado como m70. A las 09:12:06 el intento 1 venció.",
+        "otro": "Bitácora de otra reserva. Solicitud 83, evento e43, mensaje m71 entregado.",
+        "otra_lectura": "Respuesta simulada posterior del proveedor para m70. Estado entregado.",
+        "fallo": "Respuesta alternativa simulada del proveedor para m70. Fallo definitivo."
+      },
+      "hechos": [
+        [
+          "evento",
+          "registro"
+        ],
+        [
+          "cola",
+          "mensajes"
+        ],
+        [
+          "intento",
+          "mensajes"
+        ],
+        [
+          "recibo",
+          "otro",
+          "Servicio v3 · solicitud 83 · mensaje m71"
+        ]
+      ],
+      "reglas": [
+        {
+          "si": [
+            "evento"
+          ],
+          "entonces": "reserva",
+          "fuente": "manual"
+        },
+        {
+          "si": [
+            "evento",
+            "cola"
+          ],
+          "entonces": "seguimiento",
+          "fuente": "manual"
+        },
+        {
+          "si": [
+            "seguimiento",
+            "recibo"
+          ],
+          "entonces": "entrega",
+          "fuente": "manual"
+        },
+        {
+          "si": [
+            "seguimiento",
+            "!recibo"
+          ],
+          "entonces": "!entrega",
+          "fuente": "manual"
+        }
+      ],
+      "escenarios": {
+        "base": [],
+        "con_acuse": [
+          [
+            "recibo",
+            "otra_lectura"
+          ]
+        ],
+        "fallido": [
+          [
+            "!recibo",
+            "fallo"
+          ]
+        ]
+      }
+    }
+  }
+}

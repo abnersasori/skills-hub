@@ -873,6 +873,7 @@ class SkillsHubApp:
 
     def _presentar_carpeta(self, columnas: int) -> int:
         self.video_vitrina = None
+        self.boton_qwen = None
         nodo = self.vitrinas.carpeta(self.vitrina_category)
         datos = nodo.info
         if not datos.get("descripcion"):
@@ -901,7 +902,14 @@ class SkillsHubApp:
             if datos.get(campo):
                 tk.Label(cuerpo, bg=PANEL, fg=tono, font=("Segoe UI",tamano), text=datos[campo],
                          wraplength=ancho-42, anchor="w", justify="left").pack(fill="x", anchor="w", pady=(5,0))
+        if self.vitrina_category == "Agentes/Descomposición de tareas con restricciones":
+            self.boton_qwen = self._mk_btn(cuerpo, "Usar Qwen", self._abrir_qwen, bg="#15493c", fg="#98f4d8", padx=14, pady=6, font_size=10)
+            self.boton_qwen.pack(anchor="w", pady=(10, 0))
         return 1
+
+    def _abrir_qwen(self) -> None:
+        from panel_qwen import mostrar
+        mostrar(self)
 
     def _build_vitrina_nav_actions(self) -> None:
         for barra in (self.vitrina_root_actions, self.vitrina_actions_bar):
@@ -1140,6 +1148,7 @@ class SkillsHubApp:
                 self._guia_previa = None
                 self.volver_a_skill.pack_forget()
             self.current_skill = None
+            self.ejecutar_qwen_lector.pack_forget()
             self.skill_title_lbl.configure(text=file_path.name)
             self.skill_desc_lbl.configure(text=str(file_path))
             self.sync_pill.configure(text=file_path.suffix.upper().lstrip("."), bg=AMBER_SOFT, fg=AMBER)
@@ -1333,6 +1342,7 @@ class SkillsHubApp:
         self.skill_title_lbl.pack(side="left")
         self.sync_pill = tk.Label(trow, text="", bg=ACCENT_SOFT, fg=ACCENT, font=("Segoe UI Semibold", 8), padx=7, pady=1)
         self.sync_pill.pack(side="left", padx=(8, 0))
+        self.ejecutar_qwen_lector = self._mk_btn(trow, "Usar Qwen", self._abrir_qwen, bg="#15493c", fg="#98f4d8", font_size=9)
         self.skill_desc_lbl = tk.Label(
             sh_left, text="Abre un skill desde la Vitrina o el panel izquierdo.",
             bg=CARD, fg=MUTED, font=("Segoe UI", 8), anchor="w", justify="left", wraplength=500
@@ -2191,6 +2201,9 @@ class SkillsHubApp:
         self._update_header_from_md(raw)
         self.render_markdown(raw)
         self._refresh_pdf_chips(sdir)
+        self.ejecutar_qwen_lector.pack_forget()
+        if sdir == DESKTOP_SKILLS_DIR / "Agentes/Descomposición de tareas con restricciones/dividir-y-verificar-tareas":
+            self.ejecutar_qwen_lector.pack(side="right", padx=(5, 0))
         has_local_script = (sdir / "scripts" / "limpieza_memoria.py").is_file()
         self.runner_info_lbl.configure(
             text=f"Runner activo desde: {sdir / 'scripts' / 'limpieza_memoria.py'}"

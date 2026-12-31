@@ -1,0 +1,4 @@
+interface:
+  display_name: "Qwen local · Dividir y verificar"
+  short_description: "Resolver encargos con Qwen 3.5 2B en esta PC"
+  default_prompt: "Usá $dividir-y-verificar-tareas para ejecutar el encargo en Qwen local. Dejá que la skill calcule los bloques. Mostrá el resultado, la intervención del programa y los límites de la verificación."

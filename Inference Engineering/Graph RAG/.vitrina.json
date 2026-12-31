@@ -1,0 +1,6 @@
+{
+  "titulo": "Graph RAG",
+  "descripcion": "Dos preguntas para empezar. El agente busca la pieza que falta, contrasta su respuesta y vuelve al problema original con evidencia.",
+  "ejemplo": "Aplicaciones  ·  Ingeniería, software, procesos y Anatomy Astra",
+  "acento": "#9BC6FF"
+}
