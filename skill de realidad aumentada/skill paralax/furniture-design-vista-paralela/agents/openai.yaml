@@ -1,0 +1,4 @@
+interface:
+  display_name: "Furniture Design · Vista paralela"
+  short_description: "Montaje de cocinas con cámaras, herrajes e IPC"
+  default_prompt: "Usá $furniture-design-vista-paralela para mostrar el armado de esta cocina y comprobar la apertura de sus herrajes como en Casa 7."
