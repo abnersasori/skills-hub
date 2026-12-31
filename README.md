@@ -1,6 +1,6 @@
 # Skills Hub (`abnersasori/skills-hub`)
 
-> **Repositorio Público** · Categoría: [**Mega Proyectos**](https://github.com/abnersasori/mega-proyecto) · **Sistema de Archivos Visual Exclusivo para Skills de IA (`SKILL.md`), Portadas/Gráficos Interpretativos, Lector PDF y Sincronizador Multi-Agente**
+> **Repositorio Público** · Categoría: [**Proyectos de una Tarde**](https://github.com/abnersasori/proyectos-de-una-tarde) · **Sistema de Archivos Visual Exclusivo para Skills de IA (`SKILL.md`), Portadas/Gráficos Interpretativos, Lector PDF y Sincronizador Multi-Agente**
 
 **Skills Hub** es un explorador y organizador de escritorio ligero en Python (`Tkinter` + `Pillow` + `pypdf` + portapapeles nativo Win32 `CF_HDROP`) diseñado con una idea simple pero muy efectiva: **funcionar como un típico sistema de archivos jerárquico, pero dedicado única y exclusivamente a guardar, visualizar y compartir paquetes de Skills de Inteligencia Artificial (`SKILL.md`)**.
 
