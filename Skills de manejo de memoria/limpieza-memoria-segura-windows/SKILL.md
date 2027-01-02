@@ -13,6 +13,26 @@ description: >-
 
 # Limpieza Segura y Manejo de Memoria en Windows (`C:`)
 
+<!-- contexto-verificado:inicio -->
+
+## Qué verificar antes de confiar en las copias y los accesos
+
+Probá las guardas sin tocar tus archivos con `python scripts/pruebas_guardas.py`. El ensayo usa un sistema de archivos simulado. Si falla o falta la prueba, detené cualquier operación que vaya a sustituir archivos.
+
+Dos videos con los mismos bytes, uno bajo `work` y otro en `outputs`, deben producir cero parejas. En una simulación de `dedup` revisá `candidate_pairs`. Tanto el original como el posible duplicado tienen que ser elegibles. Un candado añadido después de enumerar debe impedir la sustitución. `full-safe` comparte el control de deduplicación.
+
+Para un acceso directo de Python, revisá `verify-shortcuts`, la ruta del intérprete, el script de inicio y el icono. Si el argumento apunta directamente a un `.pyw` o `.py`, comprobá `python_script_exists` y cotejá la ruta con la aplicación que debía abrirse.
+
+### Prueba para repetir
+
+La prueba negativa conserva el intérprete y simula que falta el script. Tiene que detectarlo. También debe incluir una pareja de control con dos archivos libres y ninguna con un extremo protegido.
+
+> Que un archivo exista sólo verifica la ruta. Un acceso con lanzador intermedio requiere comprobar por separado qué programa termina ejecutando.
+
+_Referencias del caso_  [limpieza_memoria.py](<scripts/limpieza_memoria.py>) · [pruebas_guardas.py](<scripts/pruebas_guardas.py>)
+
+<!-- contexto-verificado:fin -->
+
 ## Resumen / Cuándo Usar Este Skill
 Usar este skill **siempre** antes, durante y después de tareas pesadas de agentes IA, o cuando el usuario pida:
 - **Auditar** qué app o agente de IA llenó el disco (`"¿quién ocupó tanto espacio hoy?"`, `"¿por qué bajó de 328 a 292 GB?"`).
@@ -75,9 +95,32 @@ Resultado aprobado: imágenes finales generadas en ChatGPT — NO BORRAR
 ```
 En cuanto `limpieza_memoria.py` detecta `.NO_BORRAR` o `NO_BORRAR.txt` en esa carpeta o en cualquier ancestro, **omite toda esa rama por completo** durante `clean-ai` y `clean-unreal`.
 
-### Opción 3 — Protección Automática de Imágenes Curadas (`< 40` archivos)
+### Opción 3 — Protección Automática de Imágenes Curadas (`< 40` archivos) y Modelos 3D
 - Dentro de `work\` y `scratch\`, **cualquier carpeta que contenga menos de `40` imágenes** (`.png`, `.jpg`, `.jpeg`, `.webp`) se trata automáticamente como imágenes de referencia o resultados de ChatGPT y **se conserva intacta**.
+- **Protección dura de modelos 3D (`0%` pérdida de autos/piezas):** `limpieza_memoria.py` **NUNCA** borra archivos `.glb`, `.gltf`, `.fbx`, `.blend`, `.3dm`, `.gh`, `.ghx`, `.sldprt`, `.sldasm`, `.f3d`, `.step`, `.stp` ni `.stl` dentro de `work\` o `scratch\`, sin importar su tamaño.
 - Solo se limpian automáticamente secuencias masivas de fotogramas de render (`>= 40` imágenes en la misma carpeta) y binarios temporales (`.pak`, `.pch`, `.pcm`, `.raw`, `.npy`, `.ppm`).
+
+---
+
+## Protocolo de Versión Final Autocontenida (`FINAL\` + `MANIFEST_VIVO.json`)
+
+> **POR QUÉ A VECES DESAPARECÍAN AUTOS O MODELOS EN LIMPIEZAS PASADAS:**
+> Cuando un agente compila un `.exe` que sigue leyendo `.glb`, texturas o `datos\` desde carpetas temporales (`work\`, `taller-*`, `scratch\`), o deja 10 copias sueltas sin decir cuál es la versión viva, es imposible limpiar con `100%` de certeza sin arriesgar un activo real.
+
+### Regla Obligatoria al Entregar una Versión Funcional Nueva
+1. **Todo autocontenido junto al `.exe` final:** al lograr una versión que funciona (C++, Unreal, Python o Three.js), el ejecutable y **todos los activos que lee en tiempo de ejecución** (`.glb` de autos/muebles/órganos, texturas `.bc7`, `datos\`, `recursos\`, `.dll`, `.ico`) deben quedar **dentro de la misma carpeta final** (`FINAL\` o la carpeta destino del `.lnk`), **jamás** leyendo rutas sueltas de `work\`, `taller-*` o `%TEMP%`.
+2. **Crear `MANIFEST_VIVO.json` + `.NO_BORRAR` en esa carpeta final:**
+   ```json
+   {
+     "app": "Nombre de la App",
+     "ejecutable": "build/Release/App.exe",
+     "carpetas_activos": ["datos", "recursos", "modelos"],
+     "version_anterior_reemplazada": "ruta/de/build_viejo_si_existe"
+   }
+   ```
+   Al detectar `MANIFEST_VIVO.json`, `limpieza_memoria.py` **bloquea automáticamente** toda esa carpeta y sus subcarpetas contra borrado.
+3. **Acceso directo `.lnk` apuntando solo a la versión final:** nunca apuntar un `.lnk` del Escritorio hacia `work\`, `scratch\` o `taller-*`.
+4. **Cero sorpresas (Notificar si hay desorden):** si un agente dejó carpetas ambiguas grandes (`taller-*`, duplicados sin `MANIFEST_VIVO.json`, `outputs\` masivos), **no se borran a ciegas**: se limpian solo cachés/compilaciones 100% seguras y se notifica al usuario para decidir juntos.
 
 ---
 
@@ -117,7 +160,8 @@ Este es el procedimiento exacto que se ejecuta en cada limpieza completa de `C:`
 | :--- | :--- |
 | **Historial y contexto de chats** | `.claude\projects`, `.codex\sessions`, `thread_history_1.sqlite`, `state_5.sqlite`, `memories_1.sqlite`, `.codex\generated_images`, `.gemini\antigravity\conversations`, `transcript*.jsonl`, `.user_uploaded\`, artefactos `.md` en raíz |
 | **Contexto técnico en `work/` y `scratch/`** | Todos los archivos `<= 5 MB` con extensión `.py`, `.pyw`, `.ps1`, `.cmd`, `.bat`, `.sh`, `.cpp`, `.c`, `.cc`, `.cxx`, `.h`, `.hpp`, `.inl`, `.cs`, `.hlsl`, `.ush`, `.usf`, `.glsl`, `.vert`, `.frag`, `.uproject`, `.uplugin`, `.ini`, `.md`, `.txt`, `.json`, `.jsonl`, `.yaml`, `.yml`, `.toml`, `.xml`, `.csv`, `.tsv`, `.srt`, `.vtt`, `.ass`, `.html`, `.htm`, `.css`, `.js`, `.mjs`, `.ts`, `.tsx`, `.sql`, `.tex`, `.bib` |
-| **Entregables y carpetas candado** | Cualquier carpeta llamada `outputs\`, `NO_BORRAR\`, `FINAL\`, `ENTREGABLES\`, `IMAGENES_CLAVE\`, cualquier carpeta con archivo `.NO_BORRAR` / `NO_BORRAR.txt`, `pelicula jason` y `.codex\.chatgpt-projects` (`CAM claude`, `LiamCad`, `NURBSI`, etc.) |
+| **Entregables y carpetas candado** | Cualquier carpeta llamada `outputs\`, `NO_BORRAR\`, `FINAL\`, `ENTREGABLES\`, `IMAGENES_CLAVE\`, cualquier carpeta con archivo `.NO_BORRAR` / `NO_BORRAR.txt` / `MANIFEST_VIVO.json`, `pelicula jason` y `.codex\.chatgpt-projects` (`CAM claude`, `LiamCad`, `NURBSI`, etc.) |
+| **Modelos 3D y CAD (incluso en `work\`)** | Todos los `.glb`, `.gltf`, `.fbx`, `.blend`, `.3dm`, `.gh`, `.ghx`, `.sldprt`, `.sldasm`, `.f3d`, `.step`, `.stp`, `.stl` (sin límite de tamaño) |
 | **Imágenes curadas dentro de `work\`/`scratch\`** | Cualquier subcarpeta con `< 40` archivos `.png`/`.jpg`/`.jpeg`/`.webp` (solo se depuran volcados masivos `>= 40` fotogramas o `.ppm`) |
 | **Aplicaciones activas del Escritorio** | Cualquier carpeta/archivo ancestro o descendiente de `TargetPath` o `WorkingDirectory` de los `.lnk` en `~/Desktop\*.lnk` (resuelto dinámicamente en tiempo de ejecución) |
 | **Portafolio humano y CAD** | `~/Documents\proyectos`, caché de `Autodesk Fusion 360`, suites `ANSYS Inc`, `SOLIDWORKS`, `Rhino 8 / Grasshopper`, `Mastercam 2027`, `KiCad 10.0`, `Blender` y cualquier `.sldprt`/`.sldasm`/`.3dm`/`.gh`/`.ghx`/`.f3d` |

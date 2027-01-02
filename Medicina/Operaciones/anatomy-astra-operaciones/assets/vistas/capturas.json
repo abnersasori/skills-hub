@@ -1,0 +1,63 @@
+{
+ "assets/vistas/02.jpg": {
+  "archivo": "p01x560.png",
+  "origen": "046e5d683bc9e1de07cdf6ff3a2b5a554f3f839bb2815a3ecb6a7640f83eb22c",
+  "comprimido": "7fddb46358504d44884aabebc04112e21104f57a4dab394d11fdb0d8d48dff3e"
+ },
+ "assets/vistas/07.jpg": {
+  "archivo": "p06x930.png",
+  "origen": "306e2e46b4e0929aa24c2e348ea0214f3e26c3929e78634de0c357063d32ab58",
+  "comprimido": "382c2f13cfdcdc6f045ef6ec5a03fd7d75342490041ea9ae06a89c64f757418e"
+ },
+ "assets/vistas/09.jpg": {
+  "archivo": "p08x560.png",
+  "origen": "87b06205fc03f1261658dc17c2c61c122b9538660a40fe1238fc44493741f6f0",
+  "comprimido": "9614fe1495cacd75dc6ae2853b6522c1775775005f39a64203c9404bbd3a2f5b"
+ },
+ "assets/vistas/10.jpg": {
+  "archivo": "p09x560.png",
+  "origen": "102ed6011dada3788c644376ef4e353f9dce255eb3aa60c94b97ac8fe4e27633",
+  "comprimido": "88c33bff5b72131e5c18562c4fa13ed1b5aec81c1553b229a9f522117100673f"
+ },
+ "assets/vistas/11.jpg": {
+  "archivo": "p10x560.png",
+  "origen": "515369b0a2fab98569c5d8430ea4df29c7bc38f3c28f9b02e1e5846776b6f5b2",
+  "comprimido": "2ae36d74ac5de6385c8730b117f809770a0df76356e45ee218954fb0d51e9802"
+ },
+ "assets/vistas/12.jpg": {
+  "archivo": "p11x560.png",
+  "origen": "acdbc3a5f59449be4bd325047531af205f8bbeb5528c4f2c366d45f968e71182",
+  "comprimido": "5bb9398b116a2d2a2a57365c7cde069ad5fcd604a4f77a799bceda0ae7176cbf"
+ },
+ "assets/vistas/14.jpg": {
+  "archivo": "p13x532.png",
+  "origen": "d8b9f8dc567729adbd4126bb8eb6b3c45fab1783a61c7738b562fb0120c2e80e",
+  "comprimido": "ac85cf9bcf6cc68febef8304e5510ddfc00ec627242d5589f7e7f622425b24df"
+ },
+ "assets/vistas/18.jpg": {
+  "archivo": "p17x641.png",
+  "origen": "37e7756544d828f052652190aacd0e8e6f5030b17d6dcd7169062a85f70750ce",
+  "comprimido": "1350ded430bf81bbe05903348353396c58313d9189ff7c047e22141d5d8b1116"
+ },
+ "assets/vistas/21.jpg": {
+  "archivo": "p20x560.png",
+  "origen": "6af983b02d9336d30bd519fe336a695262f65fb6a9dc00447e6f9f374121efed",
+  "comprimido": "be9285b94399faf3df54b47e09e9344f3a7a4306b1f6e6ff9316de43b5fdc0d4"
+ },
+ "assets/vistas/22.jpg": {
+  "archivo": "p21x560.png",
+  "origen": "b1a5057ddfae216b01f29a00ce8f523394d16c467971d950163497dc4e379818",
+  "comprimido": "c8f6b9f365978cf2ffccb17ceebac9d426791584b7442efcfa25ff3cc06fb509"
+ },
+ "assets/vistas/07-anterior.jpg": {
+  "archivo": "La rama - antes de ajustar la luz.png",
+  "origen": "f21339e9c1a64435dd08d6afa8992929c4adb560682725b3b113deae95abeb8e",
+  "comprimido": "596d8a050e3c82ca80bf93529ee61fba873cc4d2a64a2992f18f5a2310054351"
+ },
+ "assets/vistas/12-despues.jpg": {
+  "archivo": "Bypass coronario · Las arterias de la pared torácica.mp4",
+  "origen": "cfb3b5bf44e9d41e1dd8363637c89bb283423e89e0e9619cbf137ff8f2c13a0c",
+  "solicitud_s": 166.2,
+  "comprimido": "c110d23408e405fb2639bc87c30425c48b56d5d5a21375828396f951fe5d5591"
+ }
+}

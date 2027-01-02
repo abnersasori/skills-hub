@@ -11,6 +11,11 @@
   "skill:Inference Engineering/conexion-entre-sistemas-y-realidad-aumentada": "assets/covers/ie-conexion.png",
   "skill:Inference Engineering/vista-del-principiante": "assets/covers/ie-principiante.png",
   "cat:Agentes": "assets/covers/ag-agentes.png",
-  "cat:Agentes/Descomposición de tareas con restricciones": "assets/covers/ag-restricciones.png",
-  "skill:Agentes/Descomposición de tareas con restricciones/dividir-y-verificar-tareas": "assets/covers/ag-verificar.png"
+  "cat:Agentes/Agentes arquitectura": "assets/covers/ag-restricciones.png",
+  "skill:Agentes/Agentes arquitectura/dividir-y-verificar-tareas": "assets/covers/ag-verificar.png",
+  "cat:Agentes/Agentes general": "assets/covers/ag-general.png",
+  "skill:Agentes/Agentes general/optimizar-grafos-de-tareas": "assets/covers/ag-grafos.png",
+  "cat:Escritura": "assets/covers/es-libro.png",
+  "skill:Escritura/anticipar-preguntas-del-lector": "assets/covers/es-lectura.png",
+  "skill:Escritura/escribir-para-personas": "assets/covers/es-personas.png"
 }

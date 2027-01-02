@@ -9,6 +9,26 @@ Ponete en el lugar de quien todavía no sabe cómo se llama lo que está viendo.
 
 > «¿Esa parte ya estaba ahí o alguien la trajo?» fue la pregunta que cambió la explicación del injerto en Anatomy Astra. La escena empezaba cuando el autor ya sabía de dónde salía.
 
+<!-- contexto-verificado:inicio -->
+
+## Qué puede anunciar el lector antes de la respuesta
+
+Recorré la pantalla con el teclado y escuchá el título, el foco y los avisos automáticos antes de elegir una fila.
+
+Probá «Reserva 82. Registro de actividad. Cada fila indica hora, evento, mensaje y estado». Leé los mismos datos visibles al recorrer cada fila. Conservá el acuse de m71 junto a su identificador. Un anuncio global de entrega atribuiría a la reserva 82 el resultado de la 83.
+
+Si la persona ya oyó la respuesta, usá un caso nuevo. Mostrá la reserva 94, el evento e59, el mensaje m88 en cola y un acuse de m89. Preguntá hasta dónde puede seguir el aviso de la 94. Después agregá el acuse de entrega de m88.
+
+### Prueba para repetir
+
+Contá como acierto que enlace 94, e59 y m88, descarte m89 y pase de «entrega pendiente de confirmar» a «entregado» sin atribuir lectura. Repetí con las filas invertidas.
+
+> El segundo caso es una propuesta. Falta observar la respuesta con lector de pantalla.
+
+_Referencias del caso_  [ejemplos.md](<references/ejemplos.md>) · `casos.json` · [prueba.py](<scripts/prueba.py>)
+
+<!-- contexto-verificado:fin -->
+
 ## Mirá antes de leer la respuesta
 
 - Fijá una sola tarea en palabras del alumno y el mínimo que ya sabe. Si se desconocen sus conocimientos, asumí que entra por primera vez y decilo. Separá lo que necesitará para esta tarea de lo que podrá explorar después.
@@ -43,6 +63,13 @@ Separá lo que ve el alumno de la clave del autor. En una especificación marcá
 4. **Transferir.** Cambiá el ángulo, el instante o el ejemplo sin cambiar el principio. Retirá la pista de solución. Comprobá si puede usar la misma relación sin repetir el texto. Si hay una dificultad de percepción o de manejo, ofrecé otra vía para responder antes de atribuirla a desconocimiento.
 
 Elegí las acciones que prueban la tarea. Cuando un error persista, abrí una subpregunta sobre la primera conexión ausente, resolvela con el material disponible y regresá a la pregunta original. Detenete si falta evidencia, se repite la misma duda sin datos nuevos o ya se demuestra lo pedido. En procedimientos sensibles trabajá sobre material educativo, registros anonimizados o simulaciones.
+
+## Varias cámaras y tomas simultáneas en tiempo real
+
+En un entorno 3D o Cinema Studio tenés la ventaja de desplegar cuantas cámaras sincronizadas hagan falta sobre el **mismo reloj `t`** (decenas o hasta 100 si se requiere), en lugar de encerrar la explicación en una sola vista:
+
+- **Cada cámara sigue una parte distinta de la escena:** combiná una toma general con una cámara siguiendo un eje o movimiento específico, otra siguiendo un segundo elemento en paralelo y otra con **Rayos X / transparencia selectiva** cuando haga falta ver a través de una pieza u órgano.
+- **Intercambio, ajuste y visibilidad en tiempo real:** permití cambiar de cámara en vivo, reajustar encuadres sin cortar la secuencia y alternar visibilidad de cámaras o capas para comprobar el mismo instante desde varios ángulos.
 
 ## Dejá una devolución útil
 

@@ -1,0 +1,441 @@
+// Anatomy Astra. Iluminación ligada al visor de exploración.
+// Coordenadas anatómicas, independientes de la transformación de la cámara.
+// Capa de agua con GGX. El color y la microrrugosidad son recursos gráficos.
+struct TejidoFocal {
+ float Hash(float3 q){
+   q=frac(q*.1031);
+   q+=dot(q,q.yxz+33.33);
+   return frac((q.x+q.y)*q.z);
+ }
+ float N(float3 x){
+   float3 a=floor(x);float3 d=frac(x);d=d*d*(3.-2.*d);
+   float4 p=float4(Hash(a),Hash(a+float3(0,1,0)),Hash(a+float3(0,0,1)),Hash(a+float3(0,1,1)));
+   a.x+=1.;
+   float4 q=float4(Hash(a),Hash(a+float3(0,1,0)),Hash(a+float3(0,0,1)),Hash(a+float3(0,1,1)));
+   float4 b=lerp(p,q,d.x);
+   float2 e=lerp(b.xz,b.yw,d.y);return lerp(e.x,e.y,d.z)-.5;
+ }
+ float Ruido(float3 p,float paso,float grad){
+   return N(p*paso)*(1.-smoothstep(.12,.95,grad*paso));
+ }
+ float3 Faro(float3 x,float rugosidad,float3 n,float3 l,float3 v,float potencia){
+   float3 h=normalize(l+v);
+   float nl=saturate(dot(n,l));
+   float nv=max(.02,dot(n,v));
+   float nh=saturate(dot(n,h));
+   float hv=saturate(dot(h,v));
+   float a=rugosidad*rugosidad;
+   float a2=a*a;
+   float f=(nh*nh*(a2-1.)+1.);
+   float D=a2/max(1.e-6,3.14159265*f*f);
+   float k=(rugosidad+1.)*(rugosidad+1.)/8.;
+   float vis=0.25/max(.015,(nv*(1.-k)+k)*(nl*(1.-k)+k));
+   float Fres=.026+.974*pow(1.-hv,5.);
+   float spec=min(D*vis*Fres,1.70);
+   // Difusión más amplia en rojo en el borde de tejido blando.
+   float dn=dot(n,l);
+   float3 base=float3(saturate((dn+.36)/1.36),saturate((dn+.21)/1.21),saturate((dn+.17)/1.17));
+   return (x*base*.78+nl*spec)*potencia;
+ }
+};
+TejidoFocal F;
+float3 p=float3(CoordA.xy,CoordB.x);
+float clase=round(CoordB.y);
+float3 N0=normalize(float3(NormaA.xy,NormaB.x)+.00000001);
+float3 V=normalize(Ojo.xyz);
+N0*=dot(N0,V)<0.?-1.:1.;
+float3 base=max(TinteLocal.rgb,float3(.002,.001,.001));
+// Se conserva la luminancia relativa del plano de trabajo. La textura Slate
+// independiente sigue siendo la lectura de la intensidad a 16 bits.
+if(clase==249.||clase==247.)return Luz*3.35*base;
+float3 tx=ddx(p),ty=ddy(p);
+float grad=max(length(tx),length(ty));
+// Superficie del mediastino anterior en el atlas de Astra. p está en mm.
+// Las diferencias de preparación entre las figuras impiden inferir un albedo
+// único desde las láminas. Luz, microtopografía y absorción son ilustrativas.
+if (clase>=181. && clase<=192.) {
+    // Segmentos distintos, un solo campo estable de relieve. No hay UV de foto.
+    float pared43=(clase==181.)?1.:0.;
+    float vaso43=(clase==182. || clase==183. || clase==184. || clase==190.)?1.:0.;
+    float rama43=(clase==183.)?1.:0.;
+    float vena43=(clase==184.)?1.:0.;
+    float adip43=(clase==185.||clase==187.)?1.:0.;
+    float campo43=(clase==187.||clase==181.)?1.:0.;
+    // R conserva luminancia, G la riqueza de tejido amarillo. B es visibilidad
+    // hemisférica bajo los ramos y el tronco. Se aplica al final, no al tinte.
+    float vis43=lerp(1.,.201+.799*base.b,campo43);
+    float parte43=saturate(base.g);
+    float hilo43=(clase==186.)?1.:0.;
+    float duro43=(clase==188. || clase==191.)?1.:0.;
+    float medio43=1.-vaso43;
+    float3 PP=p+float3(124.,37.,103.);
+    float3 aa=PP;
+    // Pliegues amplios, láminas que se cruzan y fascículos paralelos.
+    float r0=F.N(aa*.218);
+    float r1=F.Ruido(aa+float3(.42,-.63,.13)*r0,.61,grad);
+    float r2=F.Ruido(aa+float3(.31,.58,.36)*r1,1.62,grad);
+    float r3=F.Ruido(aa+float3(.18,-.28,.11)*r2,4.64,grad);
+    float r4=F.Ruido(aa+float3(.09,.07,.014)*r3,10.73,grad);
+    float r5=F.Ruido(aa,22.6,grad);
+    float r6=F.Ruido(aa,44.3,grad);
+    float region=1.-smoothstep(7.,22.,abs(p.x));
+    float sdir=.26*sign(p.x)+sin(p.z*.065+.71)*.18+.18*sign(p.x);
+    float ang=lerp(sdir,1.52+.15*sign(p.x),region);
+    ang=lerp(ang,1.55,vaso43);
+    float u=cos(ang),v=sin(ang);
+    float f0=dot(p,float3(u,.14,v));
+    float g0=dot(p,float3(-v,.22,u));
+    float3 q43=float3(f0,g0,p.y);
+    q43.y+=1.16*r0+.19*r1+.046*r2+.017*r3+.25*sin(.31*f0+.89*r1);
+    q43.y+=.47*sin(.63*q43.z+.27*g0+.61*r0);
+    q43.z+=.43*r0+.23*r1+.12*r2;
+    float haz=F.Ruido(q43*float3(.125,1.,.64),.91,grad);
+    float liso=F.Ruido((q43+float3(.45,1.61,.30)*haz)*float3(.136,1.,.49),2.35,grad);
+    float hebra=F.Ruido((q43+float3(.16,.28,.28)*liso)*float3(.123,1.,.575),6.11,grad);
+    float brilloFibra=F.Ruido(q43*float3(.159,1.,.59),14.7,grad);
+    float oblicua=F.Ruido(float3(.52*q43.x+.86*q43.y,q43.y-.64*q43.x,p.y+.34*r1)*float3(.13,1.,.49),1.3,grad);
+    float red=F.Ruido(float3(q43.x-.53*q43.y,q43.y+.4*q43.x,.32*q43.z)*float3(.11,1.,1.),5.85,grad);
+    float red2=1.-smoothstep(.012,.102,abs(oblicua+.21*r2+.33*r1));
+    float luzFilamento=smoothstep(.097,.46,.69*hebra+.39*liso+.25*brilloFibra+.39*haz+.32*r2);
+    float membrana=saturate(.47+.81*haz+.53*r0+.49*r1+.29*r2);
+    float grasa=saturate((base.r-base.b)*3.25-.08+.215*r0+.294*r1+.25*r2);
+    float tono=dot(base,float3(.32,.57,.11));
+    float tenue=.52+.64*r0+.31*r2;
+    // Los amarillos pertenecen a los acúmulos de grasa. La fascia deja ver
+    // parte del color inferior. Los tonos venoso y arterial quedan separados.
+    float3 capa=lerp(base,float3(tono*.93,tono*1.064,tono*1.10),.55-.29*grasa);
+    float3 nacar=float3(.85,.874,.912)*(.57+.52*tono);
+    float factor=(.226+.29*membrana+.18*luzFilamento+.168*red2)*(.93-.39*grasa);
+    capa=lerp(capa,nacar,saturate(factor));
+    capa+=float3(.163,.173,.169)*membrana*(.85-.46*grasa);
+    capa+=float3(.27,.153,.026)*grasa*(.63+.36*r1);
+    capa+=float3(.082,.050,.031)*adip43;
+    capa*=1.+(.18*r0+.12*r1+.17*r2+.095*r3+.095*r4+.061*r5+.031*r6);
+    capa*=1.+.196*haz+.109*liso+.153*hebra+.08*red+.086*brilloFibra;
+    capa=lerp(capa,float3(.81,.742,.63)*(.79+.37*r1+.18*r3),hilo43);
+    float3 arteria=base*float3(1.03,1.23,1.39)+float3(.038,.055,.071);
+    arteria=lerp(arteria,float3(.475,.132,.122),rama43*.31);
+    arteria=lerp(arteria,base*float3(1.,1.03,.96)+float3(.034,.033,.061),vena43);
+    arteria=lerp(arteria,float3(.905,.785,.712),(.095+.077*luzFilamento)*saturate(.66+haz+hebra+r2));
+    arteria*=float3(1.,.983,.984)+float3(.71,1.07,1.06)*(.157*r0+.141*r1+.149*r2+.093*r3+.088*r4+.082*r5+.061*r6+
+                         .08*liso+.045*haz+.073*hebra+.054*red);
+    // Mantos en tensión, septos y pequeños lóbulos. La lámina profunda
+    // aparece entre grupos, con color propio y sin un estampado fotográfico.
+    float3 ov=aa*float3(.83,.55,.97)+float3(.24*r0-.25*r1,.29*r1,.12*r2-.21*r0);
+    float lob=F.Ruido(ov,1.31,grad);
+    float borde=1.-smoothstep(.011,.132,abs(lob-.087+.064*haz));
+    float penacho=F.Ruido((q43+float3(.09,.061,.12)*red)*float3(.07,1.,.51),4.63,grad);
+    float vellon=F.Ruido(q43*float3(.075,.92,.4),9.11,grad);
+    float septos=saturate(.28+.57*haz+.49*penacho+.685*hebra+.45*liso+.273*vellon);
+    float calidez=saturate(parte43+.32*r1+.33*r2+.25*r0-.48*haz-.34*penacho-.34*oblicua-.35*septos);
+    float ac=lerp(grasa,calidez,campo43);
+    float3 nacar2=float3(.60,.758,.832);
+    float3 tabique=lerp(float3(.368,.325,.275),nacar2,saturate(.64+1.45*haz+.8*liso+.33*r1+.899*septos+.39*red2));
+    float3 lobulo=lerp(float3(.273,.179,.081),float3(.966,.713,.231),saturate(.58+lob*1.224+.44*r1+.44*haz+.38*r2));
+    float3 paren=lerp(tabique,lobulo,ac*.84);
+    float film=saturate(septos*septos*.768+.125*red2+.107*borde+.103*membrana);
+    paren=lerp(paren,float3(.916,.93,.919),film*.69);
+    paren*=clamp(.19+1.236*base.r,.36,1.26);
+    paren*=clamp(1.02+.51*haz+.29*r0+.21*r1+.345*r2+.207*r3+.192*r4+.213*oblicua+.31*hebra+.19*vellon,.214,1.57);
+    capa=lerp(capa,paren,campo43);
+    arteria=lerp(arteria,arteria*float3(1.26,1.031,1.047),1.-vena43);
+    float3 dif=max(float3(.006,.003,.002),lerp(capa,arteria,vaso43));
+    float relativa=saturate((.216-grad)*5.23);
+    dif*=lerp(1.,clamp(.95+.43*r0+.31*r2+.34*haz+.16*r3,.49,1.41),relativa*campo43);
+    dif*=lerp(1.,float3(1.19,1.18,1.207),vaso43*(1.-vena43));
+    // Altura y microfacetas. Nunca se fija el reflejo en las coordenadas de reposo.
+    float altoTejido=(.105*haz+.059*liso+.0167*hebra+.0061*brilloFibra+
+            .042*oblicua+.013*red+.025*red2)*(.7+.41*membrana)+.134*r0+.064*r1+.053*r2+.021*r3+.009*r4+.0027*r5+.0019*r6;
+    float altoVaso=.062*r0+.026*r1+.029*r2+.014*r3+.0051*r4+.0032*r5+.0018*r6+
+            .015*liso+.009*hebra+.002*brilloFibra+.006*red+.016*haz;
+    altoTejido+=.043*penacho+.029*vellon+.137*lob*ac+.041*oblicua+.023*borde*ac+.022*septos;
+    altoVaso+=.008*vellon+.003*red+.0021*septos+.003*penacho;
+    float dh=lerp(altoTejido*1.09*(1.-.47*duro43),altoVaso*2.61,vaso43);
+    float3 nx43=cross(ty,N0),ny43=cross(N0,tx);
+    float orient=dot(tx,nx43);
+    float3 pendiente43=sign(orient)*(ddx(dh)*nx43+ddy(dh)*ny43)/max(1.e-10,abs(orient));
+    float3 n43=normalize(N0-clamp(pendiente43,-.79,.79));
+    float3 macro43=normalize(N0-clamp(pendiente43,-.47,.47)*.43);
+    float3 reflejo43=normalize(N0-clamp(pendiente43,-.66,.66)*.81);
+    float3 horizontal=normalize(cross(V,float3(0.,0.,1.))+.00001);
+    float3 vertical=normalize(cross(horizontal,V));
+    float3 luz1=normalize(V+horizontal*.64+vertical*.41);
+    float3 luz2=normalize(V-horizontal*.85+vertical*.11);
+    float3 luz3=normalize(V*.53-vertical*.61-horizontal*.30);
+    float mojado=clamp(.81+.32*r1+.34*haz+.26*hebra+.31*r2+.18*r3,.12,1.);
+    float rug=clamp(.287-.036*vaso43-.035*mojado+.064*r2+.091*r4+.048*r3+.067*liso+.073*duro43,.202,.422);
+    float3 dd=dif*float3(.087,.085,.105);
+    dd+=F.Faro(dif,rug+.21,n43,luz1,V,1.07)*float3(.987,1.,1.05);
+    dd+=F.Faro(dif,rug+.132,macro43,luz2,V,.365)*float3(.826,.918,1.03);
+    dd+=F.Faro(dif,rug+.093,n43,luz3,V,.235)*float3(1.,.811,.71);
+    // Dos fuentes extendidas en las superficies húmedas. El brillo es direccional.
+    float3 refl=reflect(-V,reflejo43);
+    float rx=dot(refl,horizontal),ry=dot(refl,vertical);
+    float banda=exp(-94.*(rx-.38)*(rx-.38)-3.7*(ry-.12)*(ry-.12))+
+                .49*exp(-146.*(rx+.62)*(rx+.62)-5.*(ry+.32)*(ry+.32));
+    float directa=saturate(1.9*dot(refl,V));
+    float faceta=clamp(.187+.131*r1+.128*r2+.076*r3+.079*hebra+.108*haz,.140,.266);
+    float3 brillo1=F.Faro(float3(0.,0.,0.),faceta,reflejo43,luz1,V,2.38);
+    float3 brillo2=F.Faro(float3(0.,0.,0.),faceta+.04,n43,luz2,V,1.44);
+    float surco=.59+.83*saturate(film+haz+.68*r1+.41*r2-.29*ac);
+    float fac=1.1+.58*vaso43;
+    float3 puntual=normalize(V-horizontal*.17+vertical*.18);
+    float3 tubo=normalize(V+horizontal*.15-vertical*.19);
+    float3 brillo=brillo1+brillo2+.63*F.Faro(float3(0.,0.,0.),.169,n43,luz3,V,1.4);
+    brillo+=F.Faro(float3(0.,0.,0.),.181,n43,puntual,V,1.88);
+    brillo+=F.Faro(float3(0.,0.,0.),.163,n43,tubo,V,1.07);
+    float rec=lerp(.52+.88*surco,1.18,vaso43);
+    dd+=mojado*float3(.91,.965,1.09)*fac*(brillo*rec+directa*banda*surco*.591);
+    dd+=float3(.082,.054,.038)*pow(1.-saturate(dot(n43,V)),2.9)*(1.+vaso43*.37);
+    float entrada=dot(n43,V);
+    float esp=saturate(.54+.95*r3+.46*r2+.54*r4+.41*hebra+.38*red+.24*penacho);
+    float3 lamina=F.Faro(float3(.0,.0,.0),.153+.045*r3,n43,V,V,2.31);
+    float3 rasante=F.Faro(float3(.0,.0,.0),.166+.061*r2,n43,normalize(V+vertical*.61),V,2.49);
+    float3 secundaria=F.Faro(float3(.0,.0,.0),.171+.071*r1,n43,normalize(V-horizontal*.48),V,1.93);
+    dd+=float3(.973,.98,1.057)*relativa*esp*(lamina*.94+rasante+secundaria)*(1.13+1.21*vaso43);
+    dd*=lerp(1.,.74+.352*smoothstep(.39,.97,entrada),vaso43);
+    float3 sombra=lerp(float3(.96,.986,1.),float3(1.,.87,.805),saturate(1.24-1.47*vis43));
+    dd*=lerp(1.056,1.007,vaso43);
+    dd*=lerp(float3(1.,1.,1.),float3(.963,1.079,1.021),campo43);
+    return Luz*5.61*max(.00073,dd*sombra*vis43);
+}
+
+
+
+// Materiales del campo anterior. El tinte por vértice incluye la presión y
+// las oclusiones macroscópicas de cada pieza. Las distancias siguientes se
+// expresan en el sistema del atlas. No se utiliza una imagen como textura.
+if(clase>=193.&&clase<=200.){
+    float3 der=normalize(cross(V,float3(.0001,.0001,1.)));
+    float3 sup=normalize(cross(der,V));
+    float3 clave=normalize(V+.595*der+.426*sup);
+    float3 izq=normalize(V-.846*der+.11*sup);
+    float3 tras=normalize(.64*V-.39*der-.79*sup);
+    float3 lampara=normalize(V-.087*der+.25*sup);
+    float3 p1=p+float3(58.53,15.1,144.09);
+    float r0=F.Ruido(p1,.147,grad);
+    float r1=F.Ruido(p1,.49,grad);
+    float r2=F.Ruido(p1,1.57,grad);
+    float r3=F.Ruido(p1,4.53,grad);
+    float r4=F.Ruido(p1,11.5,grad);
+    float claro=dot(base,float3(.22,.7,.08));
+    float3 tx1=cross(ty,N0),ty1=cross(N0,tx);
+    float det=dot(tx,tx1);
+    float corregir=sign(det)/max(abs(det),.000001);
+    if(clase==193.){
+        // Acero satinado. Dos fuentes extensas, una luminaria cercana y
+        // reflejos suaves del campo. El grano se adhiere al instrumento.
+        float gr=F.Ruido(float3(p1.x,p1.y,p1.z*.064),3.74,grad);
+        float h=.0052*gr+.0051*r2+.0023*r3+.002*r4;
+        float3 n=normalize(N0-clamp(corregir*(ddx(h)*tx1+ddy(h)*ty1),-.12,.12));
+        float3 a=reflect(-V,n);
+        float rx=dot(der,a),ry=dot(sup,a),rz=dot(a,V);
+        float3 f0=saturate(base*1.019+float3(.052,.045,.033));
+        float3 fresnel=f0+(1.-f0)*pow(1.-saturate(dot(n,V)),4.);
+        float k=saturate(.528+.52*ry);
+        float3 sala=lerp(float3(.077,.049,.047),float3(.215,.395,.491),k);
+        sala+=float3(.13,.36,.361)*smoothstep(.51,.94,abs(rx))*.64;
+        sala*=.96-.67*exp(-148.*(ry-.17*rx+.286)*(ry-.17*rx+.286));
+        float fr=clamp(.14+.89*rz,0.,1.);
+        float a1=exp(-93.*(rx-.36)*(rx-.36)-.88*(ry-.11)*(ry-.11));
+        float a2=exp(-104.*(ry-.373)*(ry-.373)-2.62*(rx+.31)*(rx+.31));
+        float a3=exp(-33.*(rx+.703)*(rx+.703)-2.4*(ry-.29)*(ry-.29));
+        float a4=exp(-116.*(rx+.083)*(rx+.083)-6.3*(ry-.26)*(ry-.26));
+        float3 barra=float3(1.,1.,.976)*(1.52*a1+.75*a2+1.38*a3+.485*a4);
+        float3 l=sala+barra*fr+.38*pow(saturate(rz),7.)+.52*pow(abs(ry),5.);
+        float3 d=base*(.129+.17*saturate(dot(n,clave))+.086*r2);
+        float3 capa=F.Faro(float3(0.,0.,0.),.212,n,clave,V,.67)+F.Faro(float3(0.,0.,0.),.23,n,lampara,V,.82);
+        float opaco=smoothstep(.017,.345,claro)*(1.-.64*saturate(base.g-base.r-.22));
+        return Luz*5.91*max(.0005,d+(fresnel*l*(1.+.043*r1+.088*gr)+capa)*opaco);
+    }
+    float piel=(clase==194.)?1.:0.;
+    float labio=(clase==195.)?1.:0.;
+    float fascia=(clase==196.)?1.:0.;
+    float saco=(clase==197.)?1.:0.;
+    float hueso=(clase==198.)?1.:0.;
+    float tela=(clase==199.)?1.:0.;
+    float profundo=(clase==200.)?1.:0.;
+    float x=p.x;
+    float3 dif=base;
+    float3 q1=float3(.5*p1.x+.8*p1.z,p1.y,.8*p1.x-.5*p1.z);
+    q1.z+=2.51*r0+.46*r1+.129*r2+.39*cos(p.z*.31+.43*p.x+2.1*r0);
+    float haz=F.Ruido(q1*float3(.113,.62,1.),.82,grad);
+    float fibra=F.Ruido(q1*float3(.144,.51,1.),2.42,grad);
+    float hebra=F.Ruido(q1*float3(.131,.72,1.),8.83,grad);
+    float haz2=F.Ruido(float3(p1.x,p1.y,.14*p1.z)+.46*r1,1.43,grad);
+    float ov=F.Ruido(p1*.78+float3(.74*r0,.66*r1,.43*haz),1.32,grad);
+    float limites=1.-smoothstep(.012,.092,abs(.039-ov+.033*hebra));
+    float hilo=F.Ruido(float3(p1.x,.29*p1.y,.19*p1.z),5.56,grad);
+    float lobulo=saturate(.36+.87*r0+.87*ov+.29*haz+.27*r1);
+    float primario=.37*haz+.27*fibra+.29*hebra+.56*haz2+.44*r1;
+    float venas=1.-smoothstep(.008,.052,abs(r0+.36*haz+.21*r1));
+    float film=saturate(.5+.345*r0+.84*primario+.21*limites);
+    float tabique=saturate(.48+.66*primario+.34*ov+.81*r0);
+    float viscoso=saturate(fascia+labio+saco+profundo+.23*hueso);
+    float3 organico=base*float3(.772,.553,.446);
+    organico=lerp(organico,base*float3(1.11,.83,.626),tabique);
+    organico*=lerp(float3(1.,1.,1.),float3(.996,1.10,1.41),saco);
+    organico=lerp(organico,base*float3(.963,.862,.763),.63*hueso);
+    organico=lerp(organico,base*float3(1.01,1.06,1.26),.374*film);
+    organico=lerp(organico,base*float3(1.12,.83,.485),saturate(labio*.69*lobulo+fascia*lobulo*.45));
+    float3 marcas=lerp(float3(1.,1.,1.),float3(.926,.807,.846),(.13+.62*saco+.11*fascia)*venas);
+    organico*=marcas;
+    organico*=clamp(1.+.27*r0+.295*r1+.312*r2+.221*r3+.193*r4+.189*primario,.38,1.52);
+    dif=organico;
+    dif=lerp(dif,base*(1.+.091*hilo+.099*r2+.102*r1+.122*hebra+.16*r3+.136*r4)*float3(1.017,.968,.973),piel);
+    dif=lerp(dif,base*(1.01+.107*hilo+.147*r2+.097*r1+.096*hebra+.132*r3+.136*r4),tela);
+    float alt=.135*r0+.061*r1+.032*r2+.0071*r3+.0032*r4+.083*haz+.041*fibra+.026*hebra+.063*haz2+.053*ov;
+    alt+=.084*ov*labio+.021*limites*labio;
+    alt*=.58+.16*labio+.36*fascia+.115*profundo-.18*hueso;
+    alt=lerp(alt,.019*r0+.018*r1+.012*r2+.0072*r3+.004*r4+.005*hebra,hueso*.16+piel+tela);
+    float3 pendiente=corregir*(ddx(alt)*tx1+ddy(alt)*ty1);
+    float3 nm=normalize(N0-clamp(pendiente,-.69,.69));
+    float3 n2=normalize(N0-clamp(pendiente,-.26,.26)*.41);
+    float rr=.458+.194*tela-.155*viscoso+.092*r1+.055*r2+.071*haz;
+    float3 salida=dif*float3(.141,.107,.11);
+    salida+=F.Faro(dif,rr+.063,nm,clave,V,1.34)*float3(1.,.961,.94);
+    salida+=F.Faro(dif,rr+.112,n2,izq,V,.36)*float3(.74,.913,.984);
+    salida+=F.Faro(dif,rr+.096,n2,tras,V,.236)*float3(1.,.807,.739);
+    float3 brillo=F.Faro(float3(0.,0.,0.),.185+.12*r0+.074*r2,nm,lampara,V,1.45)+
+        F.Faro(float3(0.,0.,0.),.231+.098*r1,nm,clave,V,1.07);
+    float3 reflejo=reflect(-V,n2);
+    float rx=dot(reflejo,der),ry=dot(reflejo,sup);
+    float raya=exp(-79.*(rx-.43)*(rx-.43)-3.63*(ry-.132)*(ry-.132));
+    float ilum=saturate(.54+.72*film+.48*haz+.47*r0);
+    salida+=(brillo*ilum+raya*.28)*viscoso*saturate(2.87*claro)*saturate(dot(reflejo,V));
+    salida+=float3(.103,.081,.053)*pow(1.-saturate(dot(nm,V)),3.)*(1.-.61*tela);
+    return Luz*5.4*max(float3(.00035,.00035,.00035),salida);
+}
+
+
+float ext=F.Ruido(p,.78,grad);
+float g=F.Ruido(p,4.4,grad);
+float m=F.Ruido(p,19.,grad);
+float o=F.Ruido(p,63.,grad);
+float matR=(clase==221.?1.:0.);
+float ojo=(clase>=201.&&clase<=205.)?1.:0.;
+float cor=(clase==201.)?1.:0.;
+float superficie=(clase==223.)?1.:0.;
+float hueso=(clase==225.)?1.:0.;
+float rugosa=clase==224.?1.:0.;
+float tejido=1.-max(max(ojo,hueso),superficie);
+float s=lerp(.39,.29,matR)+.078*g+.145*m+.085*o;
+s=lerp(s,.6,hueso);s=lerp(s,.44,rugosa);s=lerp(s,.405,superficie);
+s=lerp(s,.33+.042*g,ojo);
+s=lerp(s,.148+.021*o,cor);
+s=clamp(s,.135,.67);
+float mos=.235*ext+.193*g+.197*m+.19*o;
+base*=max(.53,1.+mos*(1.+.62*matR-.56*ojo));
+base*=float3(1.+.042*g,1.+.125*g,1.+.155*g);
+float altura=.043*ext+.0088*g+.00245*m+.00088*o;
+if(clase==236.){
+    // Superficie de la segmentación. Evitar dibujar sarcómeros en una señal
+    // que solo contiene tinción de límites celulares.
+    base=TinteLocal.rgb;
+    s=.43;
+    altura=0.;
+}
+// El eje largo de esta recreación celular es X. El dominio local está en micras.
+// La estriación tiene un período de reposo de 2 µm. Se filtra por tamaño del píxel.
+// Las crestas de las mitocondrias y el núcleo tienen geometría y un acabado independiente.
+if(clase>=228.&&clase<=230.){
+    float3 u=p;
+    float sal=F.Ruido(u,.57,grad);
+    float moteado=F.Ruido(u,3.12,grad);
+    float granulo=F.Ruido(u,9.41,grad);
+    float nervio=F.Ruido(u*float3(.079,1.,1.),1.213,grad);
+    float inflexion=F.Ruido(u*.099,.82,grad*.099);
+    float fase=3.14159265*(u.x+.087*sal+.38*inflexion);
+    float banda=cos(fase);
+    float zona=(1.-smoothstep(.27,1.24,grad));
+    float zeta=smoothstep(.796,.986,banda)*zona;
+    float fibra=clase==230.?0.:clase==228.?.32:.94;
+    base=TinteLocal.rgb;
+    base*=float3(.975,.982,.971)+(.22*sal+.19*moteado+.138*granulo+.281*inflexion)*float3(.72,.9,1.14);
+    base*=1.+fibra*(.28*nervio-.175*zeta-.072*banda*zona);
+    base+=.016*(1.-smoothstep(.023,.141,abs(nervio+.19*moteado)))*float3(.95,.51,.24)*fibra;
+    altura=.048*sal+.009*moteado+.0021*granulo+(.055*nervio-.041*zeta)*fibra;
+    s=clamp(.457-.035*fibra+.071*nervio+.085*moteado+.066*sal,.31,.63);
+}
+float vaso=((clase==231.||clase==241.)?1.:0.);
+float miocard=((clase==232.||clase==235.)?1.:0.);
+float corte=(clase==233.?1.:0.);
+float valva=(clase==234.?1.:0.);
+float cardiaco=vaso+miocard+corte+valva;
+float satinado=0.;
+// El patrón se define en la posición de reposo medida en mm. Rotación de las
+// fibras representativa, no una tractografía del volumen ni un mapa histológico.
+if(cardiaco>.5) {
+   float x=dot(p,float3(.798636,-.601815,0.));
+   float y=dot(p,float3(-.345187,-.458079,.819152));
+   float z=dot(p,float3(.492978,.654204,.573576));
+   float3 q=float3(x,y,z);
+   float3 warp=float3(F.N(q*.24),F.N(q*.32+71.),F.N(q*.34-55.));
+   float fondo=F.Ruido(q+warp*2.,.27,grad);
+   float veta=F.Ruido(q+warp*.7,.92,grad);
+   float peca=F.Ruido(q+warp*.12,3.9,grad);
+   float largo=F.Ruido(q*float3(1.5,.39,.72)+warp,2.1,grad);
+   float st=.0079*y+.067*warp.y+.27*fondo;
+   float2 giro=float2(cos(st),sin(st));
+   float3 hs=float3((x*giro.x-y*giro.y),y*giro.x+x*giro.y,z);
+   float hebras=F.Ruido(hs*float3(1.,.185,.27)+warp*1.64,.94,grad);
+   float banda=F.Ruido(hs*float3(1.,.235,.35)+warp*.46+hebras*.23,3.66,grad);
+   float surco=smoothstep(.132,.46,hebras+veta*.24+.125*banda);
+   float peri=1.-smoothstep(.011,.062,abs(veta+peca*.12+fondo*.17));
+   float intensidad=.216*fondo+.216*veta+.16*peca+.124*largo;
+   base*=float3(1.00,.974,.985)+intensidad*float3(.73,1.12,1.21)*(1.-.69*valva);
+   base+=float3(.047,.023,.018)*smoothstep(.031,.47,fondo)*(.94+.66*peca)*(vaso+miocard);
+   base*=1.-(.061+.125*corte)*peri;
+   base*=1.+(.26*hebras+.136*banda-.257*surco)*(.63*miocard+.28*vaso+.42*valva+corte);
+   base+=float3(.14,.048,.034)*corte*smoothstep(.1,.55,-banda-.31*veta);
+   base*=lerp(1.,.85,corte);
+   base*=lerp(1.,.954,valva);
+   altura=altura*.67+(.116*fondo+.039*veta+.0108*peca)*(1.-.68*valva)+
+       (.061*hebras+.019*banda+.0031*largo-.028*surco)*(.21*vaso+miocard*.44+.94*corte+.13*valva);
+   s=.288+.049*miocard+.088*corte+.031*valva+.053*fondo+.075*veta+.094*peca+.122*g+.082*m;
+   s=clamp(s,.221,.48);
+   satinado=clamp(.53+.39*hebras+.55*veta+.31*peca,.16,.87);
+}
+if(clase==242.){
+    float3 dFibra=normalize(float3(sign(p.x)*.407,.241,.881));
+    float3 qFibra=p-dFibra*dot(p,dFibra)*.94;
+    float fino=F.Ruido(qFibra,.92,grad);
+    float grueso=F.Ruido(qFibra,.26,grad);
+    float moteado=F.Ruido(p,.03,grad);
+    base=lerp(TinteLocal.rgb*(.72+.74*fino+.24*moteado),float3(.56,.33,.28),smoothstep(.10,.36,grueso)*.14);
+    s=.35+.20*fino;
+    altura=.0095*fino+.011*grueso+.025*moteado;
+}
+float3 vx=cross(ty,N0);
+float3 vy=cross(N0,tx);
+float signo=dot(tx,vx);
+float3 pendiente=sign(signo)*(ddx(altura)*vx+ddy(altura)*vy)/max(abs(signo),1.e-10);
+float3 n=normalize(N0-clamp(pendiente,-.34,.34)*(.88+.52*superficie-.78*ojo));
+float3 derecha=normalize(cross(V,float3(0.,0.,1.))+.00001);
+float3 arriba=normalize(cross(derecha,V));
+float3 l=normalize(V*.94+arriba*.74-derecha*.72);
+float3 r=normalize(V*.15+arriba*.32+derecha);
+float3 contra=normalize(-V*.51+arriba*.96+derecha*.32);
+float3 col=base*float3(.148,.131,.13);
+col+=F.Faro(base,s,n,l,V,1.1)*float3(1.02,.974,.917);
+col+=F.Faro(base,s+.09,n,r,V,.4)*float3(.68,.83,1.);
+col+=F.Faro(base,s+.025,n,contra,V,.84)*float3(1.,.83,.74);
+float borde=pow(1.-saturate(dot(n,V)),3.);
+col+=base*float3(.2,.05,.026)*borde*(matR+tejido);
+if(cardiaco>.5){
+    // Reflejos del campo húmedo. La fuente extensa evita brillos puntuales recortados.
+    float3 rayo=reflect(-V,n);
+    float3 llave=normalize(V+.87*arriba-.52*derecha);
+    float3 faja=normalize(V*.55+arriba*.26+derecha);
+    float3 fu=normalize(cross(llave,arriba));
+    float3 fv=normalize(cross(fu,llave));
+    float a=dot(rayo,fu),b=dot(rayo,fv);
+    float reflejo=exp(-a*a*22.-b*b*113.)*saturate(dot(rayo,llave));
+    float lateral=pow(saturate(dot(faja,rayo)),50.);
+    col+=float3(1.,.79,.66)*satinado*(reflejo*.245+lateral*.11)*(.46+.54*vaso+.36*miocard+.46*valva);
+    col+=float3(1.,.244,.081)*base.r*.045*borde;
+    col+=base*.055*saturate(dot(n,V));
+}
+float brillo=dot(normalize(V+.035*derecha),reflect(-l,n));
+col+=cor*(.65*pow(saturate(brillo),125.)+.42*borde)*float3(.86,.93,1.);
+return Luz*5.15*max(.0001,col)*float3(.98,1.05,1.095);

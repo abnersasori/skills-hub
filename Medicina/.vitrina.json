@@ -1,8 +1,8 @@
 {
  "titulo": "Medicina",
  "descripcion": "Explorá el cuerpo desde el órgano hasta la célula. Partí de una pregunta, ubicá cada estructura en el modelo y cotejá lo que muestra un instrumento.",
- "ejemplo": "Corazón   ·   ¿De dónde viene el vaso que lleva sangre al otro lado de una estrechez?",
+ "ejemplo": "Corazón   ·   ¿Qué sostiene la arteria cuando se abre el pecho? Compará el modelo con la disección y seguí el vaso hasta el corazón.",
  "acento": "#ff8a86",
- "video": "chat gpt/Medicina/Corazón/Bypass coronario/Operación · De la pared del pecho al corazón.mp4",
- "boton": "Ver el trayecto   ·   4:23"
+ "video": "chat gpt/Medicina/Corazón/Bypass coronario/Bypass coronario · Las arterias de la pared torácica.mp4",
+ "boton": "Ver la pared torácica   ·   05:01"
 }

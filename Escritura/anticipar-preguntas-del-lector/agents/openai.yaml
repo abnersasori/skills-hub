@@ -1,0 +1,4 @@
+interface:
+  display_name: "Escritura para agentes"
+  short_description: "Transferir contexto y probar que otro agente pueda continuar"
+  default_prompt: "Usá $anticipar-preguntas-del-lector para que otro agente pueda retomar el trabajo sin este chat. Ubicá la versión, las decisiones, las pruebas y lo que falta. No inventes verificaciones."

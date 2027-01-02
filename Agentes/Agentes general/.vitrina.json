@@ -1,0 +1,6 @@
+{
+  "titulo": "Agentes general",
+  "descripcion": "Primero trabajá con el agente experto en tu aplicación. Guardá las decisiones, los ensayos y lo que aprobaste. Después transferí el procedimiento a un modelo local.",
+  "ejemplo": "El planificador adapta las tareas a cada idea. Un bloque recibe la meta y el contexto necesario, prueba una solución y revisa sólo lo afectado. Compará el resultado completo con encargos nuevos.",
+  "acento": "#8fddcf"
+}

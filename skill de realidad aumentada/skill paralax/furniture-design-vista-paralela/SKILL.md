@@ -7,6 +7,28 @@ description: Reproducir el flujo aprobado de Casa 7 en Furniture Design al filma
 
 El usuario aprobó el recorrido de [Casa 7](<file:///~/Videos/chat%20gpt/Furniture%20Design/Casa%207.mp4>). Tomar como referencia la experiencia completa de la cocina Estilo E. Para una cocina distinta conservar su propio diseño, materiales, proporciones y mecanismos. La cocina café de Casa 13 permanece de solo lectura.
 
+<!-- contexto-verificado:inicio -->
+
+## Cómo comprobar el bloqueo cuando sólo ves una pieza
+
+Con el CAD de uso diario, entrá en el módulo, elegí la hoja por código y registrá el ángulo de ambas hojas. Aislá una en pantalla y comprobá que la otra sigue en la escena y en el cálculo de contacto.
+
+En el banco de Casa 7, `python scripts/tomas.py --toma cruce --cuadro 308` corresponde al cuadro global 4630. La selección es KC07-128, hay una pieza visible y 144 en la escena. KC07-135 sigue a 85°. El aviso señala un cruce a partir de la muestra de 47,50°. Ese ángulo se predijo durante la maniobra que se rechazó.
+
+El CAD conserva el paso 1178 en los cuadros 4630, 4843 y 4938. La cámara cambia. Compará la pose del mecanismo y el reloj, pues una firma que incluya la cámara puede cambiar aunque las hojas estén quietas.
+
+La toma de referencia retiene KC07-128 a 0°. La cifra de −0,8667 mm corresponde a la primera muestra de cruce pronosticada. El mínimo de −112,37 mm que muestra el aviso se refiere a todo el barrido previsto. El visor cambia de ángulo, pero la hoja bloqueada sigue quieta.
+
+### Prueba para repetir
+
+Para otra cocina, guardá el código, el UID y la pose antes y después del intento bloqueado. Volvé a la vista completa y verificá que las hojas conservan su posición. Si la aplicación no muestra el estado interno, identificá el ensayo como observación visual.
+
+> El paquete no identifica una versión portátil del adaptador. `--emitir` por sí solo no ejecuta ni confirma la maniobra.
+
+_Referencias del caso_  [rodaje.md](<references/rodaje.md>) · [casa-7.json](<references/casa-7.json>) · `Vista-paralela-Casa-07.json` · `Angulos-Casa-07.csv`
+
+<!-- contexto-verificado:fin -->
+
 ## Qué mejora en una cocina
 
 **Profundidad y acceso.** El paralaje es el desplazamiento aparente entre lo cercano y lo lejano al cambiar de posición. Acercarse de lado permite distinguir si la punta del taladro tiene espacio detrás de una balda. En Casa 7 se subió el anclaje 32 mm para que el entrepaño dejara paso.
@@ -32,6 +54,13 @@ El usuario aprobó el recorrido de [Casa 7](<file:///~/Videos/chat%20gpt/Furnitu
 - Barrer tanto la apertura como el cierre con el modelo completo y los vecinos en estados críticos, aun si la pantalla muestra una sola tabla. Distinguir el contacto de montaje previsto, la falta de holgura y la penetración. Ante una trayectoria bloqueada mostrar la alerta, la pareja y el punto medido antes de aplicar el movimiento. Enseñar a continuación la secuencia admitida.
 - Narrar en español lo visible, la causa y la medida. Indicar qué roza o qué deja paso y por qué. Diferenciar un cruce previsto de una colisión ejecutada. Presentar las cifras como mediciones de ese modelo. La fatiga y la carga requieren comprobaciones adicionales.
 - Regresar al mismo punto de la cocina y cerrar el mecanismo. Comprobar que el mueble y el resto de la casa conservan los detalles y las posiciones que les corresponden.
+
+## Dirección multi-cámara en tiempo real (varias cámaras y tomas simultáneas)
+
+En un motor 3D o Cinema Studio tenés la ventaja de crear cuantas cámaras sincronizadas necesités sobre el **mismo reloj físico `t`** (2, 3, 10 o hasta 100 cámaras virtuales), en lugar de quedarte en una sola vista:
+
+- **Tomas simultáneas siguiendo elementos distintos:** podés asignar una cámara fija al conjunto completo, otra siguiendo un eje o mecanismo en movimiento, otra en planta `90°`, otra siguiendo otra pieza o punto de contacto y otra con **Rayos X / visibilidad selectiva** para ver el interior sin cortar la acción.
+- **Cambio, ajuste y visibilidad en tiempo real:** aprovechá la dirección en vivo para cambiar qué cámara está activa o en vista principal, ajustar sus encuadres y ángulos sobre la marcha y activar o desactivar la visibilidad de cada cámara, carcasa o capa en el mismo instante `t`.
 
 ## Repetir una toma y entregarla
 

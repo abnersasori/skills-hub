@@ -7,6 +7,26 @@ description: "Investigar cómo funciona un sistema con Graph RAG e inferencia re
 
 Partí de la duda en el punto exacto donde surgió. La intuición del autor de Anatomy Astra fue usar la pregunta de quien todavía no conoce el nombre de una pieza para poner a prueba las conexiones del sistema. A veces están documentados los dos extremos y lo que falta es el camino entre ellos.
 
+<!-- contexto-verificado:inicio -->
+
+## Una lectura inversa también confirma circulación
+
+Antes de interpretar el signo, buscá en el plano y la configuración de FT-7 qué sentido figura como positivo.
+
+En `casos.json` la regla `medida` junto con `!positivo` concluye `!circulacion`. El único valor usado para esa negación es cero. Para un instrumento bidireccional, reemplazá esa regla y revisá también la frase que identifica toda circulación con caudal positivo.
+
+En un ejemplo sintético de versión 2, definí positivo hacia la bomba. Con una muestra válida del retorno B a las 10:00, clasificá el valor en una sola de tres opciones. `positivo` o `inverso`, cada uno junto a `medida`, respaldan `circulacion`. Solo `medida` y `cero` respaldan `!circulacion`. Conservá las lecturas incompatibles como discrepancia.
+
+### Prueba para repetir
+
+Probá −2,4 L/min. Esperá «Hay circulación en sentido inverso, alejándose de la bomba». Con 0,0 esperá cero. Con la muestra de las 09:59 sola, dejá pendiente la respuesta de las 10:00.
+
+> El sentido positivo elegido ilustra el ensayo. Confirmalo para cada instrumento.
+
+_Referencias del caso_  [casos.json](<references/casos.json>) · [inferir.py](<scripts/inferir.py>)
+
+<!-- contexto-verificado:fin -->
+
 ## Dos preguntas para arrancar
 
 1. **¿De dónde viene esto y qué lo mantiene conectado?** Identificá la pieza, el estado anterior, su entorno y qué atraviesa el límite entre las partes.
@@ -46,6 +66,13 @@ El resultado útil es poder explicar qué conexión se recuperó, qué cambió a
 Al recibir una propuesta `duda-de-vista/1` de **Vista del principiante**, recuperá primero el ámbito, la identidad, el instante y la pregunta original. Revisá qué se puede probar en esa versión. Si la respuesta ya figura en las fuentes, devolvé su ubicación y el indicio que faltó mostrar. Una duda del alumno da motivo para investigar. Sus palabras por sí solas no verifican una relación nueva. Conservá la pregunta abierta si falta la prueba necesaria.
 
 Vinculá esta skill con **Conexión entre sistemas y realidad aumentada**. Prepará un [contrato de visualización](references/visualizacion.md) con la misma pieza, origen, canal, receptor, instante y señal que investigaste. En el visor conservá el contexto al acercarte. Si se pierde la conexión, devolvé la duda con ese punto de partida. Un ejemplo reproducible es `python -I -B -X utf8 scripts/inferir.py --caso bypass --vista`. La ficha distingue el recorrido reconstruido de la medición que faltaría.
+
+## Varias cámaras y tomas sincronizadas para verificar relaciones en vivo
+
+Cuando una relación recuperada involucra varios puntos a la vez, no te limites a una sola vista. En Cinema Studio o un visor 3D tenés la ventaja de montar **cuantas cámaras simultáneas necesités en el mismo reloj `t`**:
+
+- **Seguimiento en paralelo:** podés tener una cámara fija al conjunto, otra siguiendo un eje o elemento móvil, otra siguiendo una segunda parte y otra con **Rayos X / visibilidad selectiva** para observar zonas internas al mismo tiempo.
+- **Cambio, ajuste y visibilidad en tiempo real:** habilitá cambiar de cámara en vivo, ajustar encuadres sobre la marcha y conmutar la visibilidad de cámaras o capas sin perder el instante de prueba.
 
 ## Para probarlo en otro sistema
 

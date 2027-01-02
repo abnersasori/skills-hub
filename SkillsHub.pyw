@@ -902,7 +902,7 @@ class SkillsHubApp:
             if datos.get(campo):
                 tk.Label(cuerpo, bg=PANEL, fg=tono, font=("Segoe UI",tamano), text=datos[campo],
                          wraplength=ancho-42, anchor="w", justify="left").pack(fill="x", anchor="w", pady=(5,0))
-        if self.vitrina_category == "Agentes/Descomposición de tareas con restricciones":
+        if self.vitrina_category == "Agentes/Agentes arquitectura":
             self.boton_qwen = self._mk_btn(cuerpo, "Usar Qwen", self._abrir_qwen, bg="#15493c", fg="#98f4d8", padx=14, pady=6, font_size=10)
             self.boton_qwen.pack(anchor="w", pady=(10, 0))
         return 1
@@ -2202,7 +2202,7 @@ class SkillsHubApp:
         self.render_markdown(raw)
         self._refresh_pdf_chips(sdir)
         self.ejecutar_qwen_lector.pack_forget()
-        if sdir == DESKTOP_SKILLS_DIR / "Agentes/Descomposición de tareas con restricciones/dividir-y-verificar-tareas":
+        if sdir == DESKTOP_SKILLS_DIR / "Agentes/Agentes arquitectura/dividir-y-verificar-tareas":
             self.ejecutar_qwen_lector.pack(side="right", padx=(5, 0))
         has_local_script = (sdir / "scripts" / "limpieza_memoria.py").is_file()
         self.runner_info_lbl.configure(

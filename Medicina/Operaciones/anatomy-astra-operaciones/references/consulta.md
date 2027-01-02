@@ -1,5 +1,7 @@
 # Llevar una clase de Anatomy Astra a otro chat
 
+**Ediciones de vídeo.** Si tenés la película de 45:10, usá el [índice por plano](planos-y-tiempos.md) y `--tiempo 21:44 --edicion completa`. Con la clase de 05:01 usá `--tiempo 04:51 --edicion pared`. Si omitís la edición, el lector muestra primero los montajes posibles y etiqueta el detalle histórico de 41:52. Seleccioná el título antes de usar el resultado. Las citas 416 a 431 enlazan [la orientación del paciente](vista-orientacion-y-lateralidad.md) con los planos de la clase.
+
 ## Reconocer la pared y el injerto en la edición 07
 
 La clase **Las arterias de la pared torácica** tiene un reloj propio. `pared/7` es su séptima frase. En la barra de Anatomy Astra escribí `bypass pared 7`. El gráfico de la izquierda muestra el modelo. La derecha conserva la imagen de referencia o sigue otro ángulo del mismo modelo. Para identificar cada una, revisá el título, el crédito y el método. En una disección se puede seguir la forma de una rama y en el modelo se puede cambiar el ángulo para ver cómo queda apoyada. La foto y la malla pertenecen a fuentes distintas.
@@ -90,7 +92,7 @@ $motor = Join-Path $HOME 'Documents/Anatomy Astra/Coordinacion/motor/python.exe'
 & $motor -I -B -X utf8 scripts/consultar.py --pregunta "¿Cómo muestro lo que sostiene el vaso?" --ambito criterio
 ```
 
-La búsqueda usa **intfloat/multilingual-e5-small**, vectores de 384 dimensiones cuantificados a 8 bits. `pasajes.json` asocia los vectores de `../assets/e5.json` con sus pasajes. Las huellas de los datos están en `../assets/huellas.json`. El paquete reúne 3987 vectores de pasajes y criterios. Incluye 3682 de la base, 125 del capítulo de la incisión y 180 de la pared. Hay otros 409 vectores de preguntas y observación. De las 252 preguntas de aula, 205 tienen un vector propio de consulta y 47 aprovechan pasajes indexados de sus escenas. Las 54 escenas abarcan 634 frases, 1378 entidades, 3572 relaciones, 456 destinos entre frases y 415 citas del proyecto. Los resultados recuperan contexto para razonar. El coseno no equivale a probabilidad de acierto ni a certeza médica. Una pregunta ajena también puede producir vecinos. Si la cita no responde, explicá qué falta.
+La búsqueda usa **intfloat/multilingual-e5-small**, vectores de 384 dimensiones cuantificados a 8 bits. `pasajes.json` asocia los vectores de `../assets/e5.json` con sus pasajes. Las huellas de los datos están en `../assets/huellas.json`. El paquete reúne 4011 vectores de pasajes y criterios. Incluye 3706 de la base, 125 del capítulo de la incisión y 180 de la pared. Hay otros 409 vectores de preguntas y observación. De las 252 preguntas de aula, 205 tienen un vector propio de consulta y 47 aprovechan pasajes indexados de sus escenas. Las 54 escenas abarcan 634 frases, 1378 entidades, 3572 relaciones, 456 destinos entre frases y 431 citas del proyecto. Los resultados recuperan contexto para razonar. El coseno no equivale a probabilidad de acierto ni a certeza médica. Una pregunta ajena también puede producir vecinos. Si la cita no responde, explicá qué falta.
 
 <a id="indice-del-video"></a>
 ## Índice del video

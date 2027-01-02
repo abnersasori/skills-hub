@@ -104,6 +104,9 @@ skills-hub/
 ## Nuevas Vitrinas y Ejecutor Local Qwen 3.5 · 2B (`Actualización 2026-12-31`)
 
 - **`Agentes → Descomposición de tareas con restricciones` (`dividir-y-verificar-tareas` + `panel_qwen.py`)**: incluye la pestaña integrada **`Qwen local`** para ejecutar encargos verificados por núcleo determinista + modelo local `Qwen 3.5 · 2B` (diseño 3D `.glb` de vivienda/cocina por turnos, asignación con restricciones y documento técnico `Núcleo determinista y modelo pequeño.pdf`).
+- **`Cinematografía → documental`** y **`Escritura`** (`anticipar-preguntas-del-lector`, `escribir-para-personas`).
+- **`Agentes`** reorganizado en **`Agentes arquitectura`** (`dividir-y-verificar-tareas` + `Núcleo determinista y modelo pequeño.pdf` + `panel_qwen.py`) y **`Agentes general`** (`optimizar-grafos-de-tareas`).
+- **`Inference Engineering → Graph RAG`** (`graph-rag-sistemas`) y **`Medicina → Operaciones`** ampliado con `assets/disecciones`, `assets/campo/laminas.sqlite3` y verificador `verificar_vinculos.py` (`92` archivos sellados por `SHA-256`).
 - **`Inference Engineering`**: `conexion-entre-sistemas-y-realidad-aumentada` y `vista-del-principiante`.
 - **`Medicina → Operaciones` (`anatomy-astra-operaciones` v2)**: paquete portátil con grafo vectorial E5 `384-D` (`huellas.json` v2 con `piel`, `borde`, `pared`, `operacion` y `criterios` verificados por `SHA-256`).
 - **`simulacion → simulacion integrada`**: arquitectura inter-industria bajo física real IPC + contratos de datos.

@@ -1,4 +1,4 @@
 interface:
-  display_name: "Anatomy Astra · Bypass coronario"
-  short_description: "Seguí el injerto en 3D y comparalo con disecciones"
-  default_prompt: "Usá $anatomy-astra-operaciones para retomar el bypass y mostrarme de dónde viene cada vaso, qué se mueve y cómo se comprueba el resultado."
+  display_name: "Anatomy Astra · Operaciones"
+  short_description: "Recreá una disección en 3D desde fotos reales"
+  default_prompt: "Usá $anatomy-astra-operaciones para buscar una pieza aislada, recrearla en Unreal y mostrar qué la sostiene, qué la cubre y cómo verificar el lado."

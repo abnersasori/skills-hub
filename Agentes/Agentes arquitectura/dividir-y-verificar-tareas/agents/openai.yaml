@@ -1,0 +1,4 @@
+interface:
+  display_name: "Dividir y verificar tareas"
+  short_description: "Planificar por bloques y comprobar una vivienda en 3D"
+  default_prompt: "Usá $dividir-y-verificar-tareas para resolver el plano por bloques. Indicá las decisiones del agente, los ajustes del programa y las comprobaciones pendientes."

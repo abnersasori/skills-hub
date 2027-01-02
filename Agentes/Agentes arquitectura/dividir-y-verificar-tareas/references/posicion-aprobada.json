@@ -1,0 +1,197 @@
+{
+  "uso": "Ejemplo parcial con dos piezas. Para probar, generá un estado nuevo. No sustituyas un estado de cliente por este archivo.",
+  "meta": "Ensayo local con dos piezas",
+  "entrada": {
+    "plano.json": {
+      "unidad": "mm",
+      "zonas": {
+        "a": [
+          0,
+          0,
+          5000,
+          5000
+        ]
+      },
+      "muros": []
+    },
+    "programa.json": {
+      "catalogo": {
+        "escritorio": [
+          1100,
+          600,
+          750,
+          700,
+          "a"
+        ],
+        "cama": [
+          1900,
+          1300,
+          480,
+          550,
+          "a"
+        ]
+      }
+    }
+  },
+  "otras_ofertas": {
+    "huella": "f8506d8d5038ee3800ce914739900636b5c494e7b802a0d210dbf9cf4936e083",
+    "decisiones": {
+      "escritorio": [
+        "E",
+        72.0,
+        0.0
+      ],
+      "cama": [
+        "O",
+        28.0,
+        0.0
+      ]
+    },
+    "ofertas": {
+      "escritorio": [
+        [
+          "O",
+          28.0,
+          0.0
+        ],
+        [
+          "E",
+          72.0,
+          0.0
+        ]
+      ],
+      "cama": [
+        [
+          "O",
+          28.0,
+          0.0
+        ]
+      ]
+    },
+    "pendientes": [],
+    "rechazos": {}
+  },
+  "solo_cambiar_escritorio": {
+    "decisiones": {
+      "escritorio": [
+        "E",
+        72.0,
+        0.0
+      ],
+      "cama": [
+        "O",
+        28.0,
+        0.0
+      ]
+    },
+    "ofertas": {
+      "escritorio": [
+        [
+          "O",
+          28.0,
+          0.0
+        ]
+      ],
+      "cama": [
+        [
+          "O",
+          28.0,
+          0.0
+        ]
+      ]
+    },
+    "pendientes": [],
+    "rechazos": {
+      "a": [
+        [
+          "escritorio",
+          "cama",
+          "solape"
+        ]
+      ]
+    }
+  },
+  "reponer_ambos": {
+    "decisiones": {
+      "escritorio": [
+        "O",
+        28.0,
+        0.0
+      ],
+      "cama": [
+        "E",
+        72.0,
+        0.0
+      ]
+    },
+    "ofertas": {
+      "escritorio": [
+        [
+          "O",
+          28.0,
+          0.0
+        ]
+      ],
+      "cama": [
+        [
+          "E",
+          72.0,
+          0.0
+        ]
+      ]
+    },
+    "pendientes": [],
+    "rechazos": {}
+  },
+  "oferta_unica": {
+    "huella": "f8506d8d5038ee3800ce914739900636b5c494e7b802a0d210dbf9cf4936e083",
+    "decisiones": {
+      "escritorio": [
+        "O",
+        28.0,
+        0.0
+      ]
+    },
+    "ofertas": {
+      "escritorio": [
+        [
+          "O",
+          28.0,
+          0.0
+        ]
+      ],
+      "cama": [
+        [
+          "O",
+          28.0,
+          0.0
+        ]
+      ]
+    },
+    "pendientes": [
+      "cama"
+    ],
+    "rechazos": {
+      "a": [
+        [
+          "escritorio",
+          "cama",
+          "solape"
+        ]
+      ]
+    }
+  },
+  "registro_separado_de_ejemplo": {
+    "archivo": "aprobaciones.json",
+    "huella": "f8506d8d5038ee3800ce914739900636b5c494e7b802a0d210dbf9cf4936e083",
+    "codigo": "escritorio",
+    "posicion": [
+      "O",
+      28,
+      0
+    ],
+    "responsable": "EJEMPLO SIN FIRMA",
+    "fecha": null,
+    "nota": "El código de Agenda no lee este registro. El adaptador debe controlar las ofertas y cotejar las decisiones."
+  }
+}

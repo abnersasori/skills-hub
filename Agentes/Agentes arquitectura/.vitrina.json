@@ -1,0 +1,8 @@
+{
+  "titulo": "Agentes arquitectura",
+  "descripcion": "Organizá una vivienda por bloques. Qwen local o un agente con Python propone y revisa las decisiones con un grafo de dependencias.",
+  "ejemplo": "Lirio · Una orden, 47 respuestas locales y 9 vistas en 8 min 11 s. El video distingue la entrega original del ajuste del fregadero.",
+  "acento": "#a6b8ff",
+  "video": "~\\Videos\\chat gpt\\Furniture Design\\Lirio - Qwen y Furniture Design en una instalación limpia.mp4",
+  "boton": "Ver Lirio · 3:02"
+}

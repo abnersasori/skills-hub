@@ -1,0 +1,239 @@
+{
+ "metodo": "Indicios visuales señalados manualmente sobre la figura completa sin modificarla. Orden de cada punto [descripción, x/ancho, y/alto]. Origen superior izquierdo. Una etiqueta o una flecha impresa orienta al lector, nunca es parte de la textura. No son máscaras, mediciones ni puntos 3D registrados.",
+ "casos": {
+  "to01": {
+   "pregunta": "¿Cómo seguirías la torácica interna izquierda sin confundir los lados?",
+   "vista": "Cara interna de la pared torácica aislada. Superior arriba. Lectura orientativa desde dentro. La fotografía carece de una marca izquierda o derecha explícita.",
+   "puntos": [
+    [
+     "Eje del esternón entre las dos arterias",
+     0.495,
+     0.415
+    ],
+    [
+     "Arteria a la izquierda de este encuadre",
+     0.389,
+     0.447
+    ],
+    [
+     "Arteria del otro lado para controlar la simetría aproximada",
+     0.596,
+     0.435
+    ],
+    [
+     "Zona inferior donde la rama se extiende hacia el lado izquierdo de la imagen",
+     0.369,
+     0.697
+    ]
+   ],
+   "reservar": "Seguimiento de la rama inferior y relación con el borde del cartílago adyacente.",
+   "oculto": "El campo aislado no permite seguir una conexión distal al corazón.",
+   "apoyo": "Cara interna de la pared anterior. Volver a colocar las cubiertas con TO03 y TO04.",
+   "contraste": [
+    "to02",
+    "to03",
+    "to04",
+    "to10",
+    "to16"
+   ]
+  },
+  "to02": {
+   "pregunta": "¿La línea vecina pertenece a una arteria o a una vena?",
+   "vista": "En A, medial está a la izquierda. La parte superior indica la cabeza en ambos paneles. Leer las letras por panel.",
+   "puntos": [
+    [
+     "A, arteria ITA",
+     0.171,
+     0.415
+    ],
+    [
+     "A, vena ITV próxima al borde medial",
+     0.107,
+     0.401
+    ],
+    [
+     "A, número romano IV",
+     0.335,
+     0.317
+    ],
+    [
+     "B, región de la división venosa que se aprecia en este panel",
+     0.637,
+     0.528
+    ]
+   ],
+   "reservar": "Reconocer el patrón de B después de identificar el de A. Registrar variación sin mezclar paneles.",
+   "oculto": "La imagen no establece la posición exacta de la vena en la malla de Astra.",
+   "apoyo": "Borde de la pared y espacios intercostales del mismo panel.",
+   "contraste": [
+    "to01",
+    "to03",
+    "to04"
+   ]
+  },
+  "to20": {
+   "pregunta": "¿Cuál abertura del hilio comunica con el bronquio?",
+   "vista": "Pulmón izquierdo. En la cruz inferior, superior arriba y anterior hacia la izquierda.",
+   "puntos": [
+    [
+     "Panel A, B identifica el bronquio",
+     0.129,
+     0.176
+    ],
+    [
+     "Panel A, PA identifica la arteria pulmonar",
+     0.193,
+     0.135
+    ],
+    [
+     "Panel A, PV inferior identifica una vena pulmonar",
+     0.105,
+     0.398
+    ],
+    [
+     "Cruz de orientación de la figura",
+     0.817,
+     0.724
+    ]
+   ],
+   "reservar": "Posición de la abertura venosa inferior. Después de revisar A, comparar con C. El pie de E tiene una discrepancia con las etiquetas PA y PV.",
+   "oculto": "Los extremos seccionados no establecen por sí mismos la profundidad de las ramas.",
+   "apoyo": "Borde del hilio y tejido entre aberturas. Recuperar el contorno de la cara interna del pulmón.",
+   "contraste": [
+    "to21"
+   ]
+  },
+  "to21": {
+   "pregunta": "¿Qué cambia al pasar al pulmón derecho?",
+   "vista": "Pulmón derecho. La cruz inferior señala anterior a la derecha.",
+   "puntos": [
+    [
+     "Panel A, PA marca la arteria pulmonar",
+     0.151,
+     0.173
+    ],
+    [
+     "Panel A, primer rótulo PV por debajo de PA",
+     0.152,
+     0.273
+    ],
+    [
+     "Panel A, otro rótulo PV",
+     0.227,
+     0.393
+    ],
+    [
+     "Cruz de orientación de la figura",
+     0.82,
+     0.72
+    ]
+   ],
+   "reservar": "Dirección anterior y posición de la abertura venosa más caudal del panel A.",
+   "oculto": "El lado diferente y las variantes impiden reproducir el hilio como una copia especular del izquierdo.",
+   "apoyo": "Tejido de la cara interna del pulmón junto al hilio.",
+   "contraste": [
+    "to20"
+   ]
+  },
+  "vi09": {
+   "pregunta": "¿Cómo continúa el uréter al devolver el riñón a su lecho?",
+   "vista": "Panel d superior derecho. Riñón derecho sobre fondo negro. Volver hacia a para restituir las cubiertas.",
+   "puntos": [
+    [
+     "Panel d, superficie renal",
+     0.922,
+     0.073
+    ],
+    [
+     "Panel d, grasa del hilio indicada con RHF",
+     0.869,
+     0.096
+    ],
+    [
+     "Panel d, uréter Ur",
+     0.858,
+     0.246
+    ],
+    [
+     "Panel c, superficie renal en la pieza antes del aislamiento completo",
+     0.69,
+     0.131
+    ]
+   ],
+   "reservar": "Salida y dirección del uréter en la fila superior. Comparar con la referencia Ur de c.",
+   "oculto": "La histología inferior pertenece a otra muestra. No se proyecta en un punto exacto del riñón superior.",
+   "apoyo": "Borde del hilio, grasa y tejido envolvente. Conservar por separado el lado del siguiente caso.",
+   "contraste": [
+    "vi10"
+   ]
+  },
+  "vi10": {
+   "pregunta": "¿Cuál es la cubierta que acompaña al uréter?",
+   "vista": "Lado izquierdo. En a, superior apunta a la derecha de la imagen. En b, seguir el conducto hacia la región del hilio.",
+   "puntos": [
+    [
+     "Panel b, Ur",
+     0.303,
+     0.536
+    ],
+    [
+     "Panel b, RC junto a la superficie del riñón",
+     0.847,
+     0.501
+    ],
+    [
+     "Panel b, RHF",
+     0.765,
+     0.546
+    ],
+    [
+     "Panel c, filamentos visibles entre planos",
+     0.37,
+     0.819
+    ]
+   ],
+   "reservar": "Continuidad visual indicada por las puntas de flecha en b y la separación en c.",
+   "oculto": "La superficie bajo tracción no revela por sí sola su posición de reposo.",
+   "apoyo": "Tejido periureteral, grasa del hilio y cápsula. Mantener la relación entre ambos extremos.",
+   "contraste": [
+    "vi09"
+   ]
+  },
+  "tc08": {
+   "pregunta": "Si la arteria desaparece en la foto, ¿qué información conserva cada una de las otras dos vistas?",
+   "vista": "Figura 8 del caso 9 de Wang y colaboradores. Los paneles tienen cámaras y técnicas diferentes.",
+   "puntos": [
+    [
+     "Zona enmarcada en la angiografía superior izquierda",
+     0.24,
+     0.166
+    ],
+    [
+     "Zona enmarcada en el volumen inferior izquierdo",
+     0.23,
+     0.824
+    ],
+    [
+     "Rótulo EAT en el campo",
+     0.738,
+     0.438
+    ],
+    [
+     "Zona de la anastomosis indicada en la foto",
+     0.695,
+     0.687
+    ]
+   ],
+   "reservar": "Ocultar el panel de cirugía, predecir la región y después contrastar con las flechas de los autores.",
+   "oculto": "La fuente vincula las vistas al caso 9. No aporta un registro de la malla de Astra a dicho paciente.",
+   "apoyo": "Trayecto sobre el corazón y relación con la grasa epicárdica. No atribuir a este paciente las otras figuras sin confirmación.",
+   "contraste": [
+    "tc05",
+    "tc07",
+    "ex02",
+    "ex03",
+    "ex04"
+   ]
+  }
+ }
+}

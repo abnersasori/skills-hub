@@ -15,6 +15,26 @@ Antes de acercar la cámara, identificá qué entrega una parte, qué recibe la 
 
 Usá [estos tres ejemplos del contrato](references/vistas.json) para situar una observación. Cuando recibas solo esta guía, bastan el modelo, la documentación y la pregunta para proponer el recorrido. Si falta una medida, indicá qué haría falta comprobar en lugar de representar la hipótesis como resultado.
 
+<!-- contexto-verificado:inicio -->
+
+## Cómo comparar la orden y el caudal sin borrar la demora
+
+Buscá una marca independiente que ambos equipos hayan registrado, por ejemplo un pulso de sincronización con el mismo identificador.
+
+En el circuito B, `RUN_CMD` registra la orden. FT-7 mide el retorno. Alinear el encendido con el primer cambio de caudal eliminaría justamente la demora que querés observar. Guardá por equipo la hora original, la unidad, la resolución y la fuente del reloj.
+
+Como ensayo, usá dos pulsos que encierren el tramo para estimar desfase y deriva. Contrastá la conversión con una tercera marca. Superponé las trazas solo si el error de alineación, incluido el muestreo, permite distinguir el intervalo que estudiás. Si falta esa evidencia, conservá dos ejes y dejá la demora sin determinar.
+
+### Prueba para repetir
+
+Introducí una demora simulada de 300 ms con una incertidumbre total de 20 ms. Debe seguir visible después del ajuste. Retirá las marcas y comprobá que desaparezca la comparación temporal.
+
+> El ejemplo de FT-7 carece de un registro de sincronización entre equipos.
+
+_Referencias del caso_  [visualizacion.md](<references/visualizacion.md>) · `casos.json` · `LEEME.md`
+
+<!-- contexto-verificado:fin -->
+
 ## Ver en 3D lo que encontró Graph RAG
 
 Antes de mostrar la solución, reservá una pausa para que el alumno pueda señalar o predecir algo. Con **Vista del principiante**, recibí el lugar de la duda, corregí la primera conexión que se pierde y probá de nuevo desde ese punto. Conservá por separado la clave del autor. Sin esa skill, pedile al alumno que siga la pieza desde otra posición y justifique con qué observación cambiaría su conclusión.
@@ -59,4 +79,12 @@ Usá [contratos y reloj](references/contratos-y-reloj.md) al tocar datos, relaci
 - Cuando algo se libera o cambia de lugar, [seguí la misma pieza desde su origen hasta su destino](references/accion-y-respuesta.md#continuidad-de-origen-a-destino).
 - Controlá [los temporales, el disco y la memoria de trabajo](references/accion-y-respuesta.md#disco-y-memoria-de-trabajo) durante la producción.
 - Para documentales, capturá las vistas nativas con voz clara, subtítulos legibles y tiempo suficiente para leer el hallazgo. Cortá esperas y cambios de interfaz. Conservá los movimientos que explican anatomía, orientación, tiempo y causalidad. En esta solución no uses Flow ni gastes créditos.
+
+## Varias cámaras y tomas sincronizadas en tiempo real
+
+No te limites a una sola vista cuando el entorno 3D o Cinema Studio te permite montar **tantas cámaras simultáneas como necesités en el mismo reloj `t`** (2, 3, decenas o hasta 100):
+
+- **Seguimiento simultáneo multi-toma:** podés asignar una cámara fija al conjunto, otra siguiendo un eje o movimiento concreto, otra siguiendo un elemento paralelo y otra con **Rayos X / transparencia selectiva** según lo que exija la conexión.
+- **Control en tiempo real:** permití cambiar entre cámaras en vivo, ajustar sus encuadres y ángulos sobre la marcha y modificar la visibilidad de cada cámara o capa sin perder el instante ni reiniciar la escena.
+
 

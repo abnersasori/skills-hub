@@ -32,10 +32,10 @@ def cargar():
     exigir(huella['version']==2 and set(huella['archivos'])==set(archivos),'Paquete incompatible')
     for item in archivos:comprobar_archivo(RAIZ/item,huella['archivos'][item])
     autor,g,clases,vec,borde,extra,pared,matriz=[leer(RAIZ/k)for k in archivos]
-    raw=_matriz(vec,3682)
+    raw=_matriz(vec,3706)
     asociaciones=[('criterio',fila[1],None,fila[2])for fila in autor['pasajes']]
     asociaciones.extend(('operacion',p[1],p[2],p[3])for p in clases)
-    exigir(len(asociaciones)==3682,'Faltan asociaciones')
+    exigir(len(asociaciones)==3706,'Faltan asociaciones')
     g['_cuaderno']=vec['cuaderno']
     g['_banco_aula']=vec['banco_aula']
     g['_observaciones']=vec['observaciones']
@@ -254,9 +254,16 @@ DETALLE={
               (32,40,290,285),(41,44,284,286),(45,48,349,287),(49,51,244,287),(52,54,290,245),(55,60,245,288),
               (61,66,245,353),(67,72,235,239),(73,79,289,273),(80,81,354,351)]}
 
+# La orientación se asocia con planos, en ambos sentidos. Los índices de las claves de la derecha son de usuario.
+ORIENTACION={416:(14,17,18,22),417:(2,14,18,22),418:(2,3,14,22),419:(4,6),420:(2,4,14,18,22),
+             421:(2,14),422:(18,21,22),423:(2,10,18,22),424:(6,9,10,15,16,17),425:(17,18,19,20,21,22),
+             426:(20,21,22),427:(2,10,14,18,22),428:(1,14,18,19,20,21,22),429:(7,8,12,21,22),430:(2,14,18,22),431:(1,7,8,22)}
+
 def notas(k,j):
     if j is not None and k in DETALLE:
-        return next((p,q)for inicio,fin,p,q in DETALLE[k]if inicio<=j+1<=fin)
+        v=next((p,q)for inicio,fin,p,q in DETALLE[k]if inicio<=j+1<=fin)
+        if k=='pared':return v+tuple(i for i,vistas in ORIENTACION.items()if j+1 in vistas)
+        return v
     return CORRESPONDENCIA[k]
 
 def tiempo(g,momento):
@@ -281,12 +288,20 @@ def edicion(g,k,j):
 def vincular(datos,r,k,j):
     r['edicion_integrada']=edicion(datos[1],k,j)
     r['medio']=_medio(datos[1],k,j)
+    if k=='pared' and j is not None:
+        x=leer(RAIZ/'assets/montaje.json')['vistas'][j]
+        def reloj(f):
+            ms=(f*1000+12)//24
+            return f'{ms//60000:02d}:{ms//1000%60:02d}.{ms%1000:03d}'
+        r['ediciones_07']={'Las arterias de la pared torácica':reloj(x['pared']),'Del tórax al corazón':reloj(x['completa'])}
     filas={t[0]:t for t in datos[0]['citas']}
     r['criterios_de_edicion']=[dict(id=i,criterio=filas[i][-1],origen=filas[i][1],linea=filas[i][3]) for i in notas(k,j)]
     return r
 
 def escenas_de(i):
     salida=[]
+    if i in ORIENTACION:
+        salida.append(dict(comando='bypass pared',tramos=[dict(abrir=ancla('pared',n-1),hasta=n)for n in ORIENTACION[i]]))
     for k,pistas in CORRESPONDENCIA.items():
         bloques=[(p,q)for p,q,u,v in DETALLE.get(k,[]) if i in (u,v)]
         if i in pistas or bloques:
@@ -303,9 +318,9 @@ def verificar(datos):
     citas={x[0]for x in a['citas']}
     frases={(q[0],q[1])for q in g['frases']}
     clases={(q[0],q[1])for q in g['clases']}
-    exigir(len(nodos)==len(g['entidades'])==1378 and len(g['aristas'])==3572 and len(citas)==415 and len(a['miembros'])==270 and len(a['pasajes'])==540,'Inventarios parciales')
+    exigir(len(nodos)==len(g['entidades'])==1378 and len(g['aristas'])==3572 and len(citas)==431 and len(a['miembros'])==286 and len(a['pasajes'])==564,'Inventarios parciales')
     exigir(len(ids)==54 and len(frases)==len(g['frases'])==634 and len(clases)==len(g['clases'])==204 and clases<=frases,'Faltan lecciones')
-    exigir(len(g['destinos'])==456 and len(filas)==3987 and len(b)==3987*384,'Faltan vectores o destinos.')
+    exigir(len(g['destinos'])==456 and len(filas)==4011 and len(b)==4011*384,'Faltan vectores o destinos.')
     ed=g['edicion']
     entradas=ed['entradas']
     indices={(k,j)for _,k,j,_ in entradas}
@@ -327,8 +342,14 @@ def verificar(datos):
     for r,(amb,k,j,_)in enumerate(filas):
         exigir(k in citas if amb=='criterio'else k in ids and (j is None or (k,j)in frases),'Vector sin fuente')
         exigir(any(b[r*384:r*384+384]),'Vector nulo')
+    exigir(set(ORIENTACION)==set(range(416,432)) and all(k in citas and all(1<=n<=22 and k in notas('pared',n-1) for n in vs)for k,vs in ORIENTACION.items()),'Falta un vínculo de orientación.')
+    mont=leer(RAIZ/'assets/montaje.json')
+    exigir(len(mont['vistas'])==22 and len(mont['completa']['citas'])==433,'Falta un pasaje del montaje 07.')
+    for t in mont['completa']['citas']:
+        clave=t[3].split()[1]
+        exigir((clave,int(t[4])-1) in frases,'Destino desconocido en el montaje completo '+t[3]+' / '+t[4])
     reloj,puntos=_mapa_pelicula(g)
-    return dict(**verificar_aula(g),puntos_de_lectura=len(puntos),preguntas_de_video=sum(len(v['preguntas'])for v in puntos.values()),capitulos_integrados=len(ed["capitulos"]),instantes=len(entradas),modelo=modelo['modelo'],vectores=len(filas),dimensiones=384,escenas=len(ids),frases=len(frases),entidades=len(nodos),relaciones=len(g['aristas']),destinos_docentes=len(g['destinos']),citas=len(citas),temas=len(a['casos']),escenas_con_criterios=len(CORRESPONDENCIA),frases_con_criterios_propios=sum(len([x for x in frases if x[0]==k])for k in DETALLE))
+    return dict(vinculos_de_orientacion=sum(map(len,ORIENTACION.values())),subtitulos_completa=433,**verificar_aula(g),puntos_de_lectura=len(puntos),preguntas_de_video=sum(len(v['preguntas'])for v in puntos.values()),capitulos_integrados=len(ed["capitulos"]),instantes=len(entradas),modelo=modelo['modelo'],vectores=len(filas),dimensiones=384,escenas=len(ids),frases=len(frases),entidades=len(nodos),relaciones=len(g['aristas']),destinos_docentes=len(g['destinos']),citas=len(citas),temas=len(a['casos']),escenas_con_criterios=len(CORRESPONDENCIA),frases_con_criterios_propios=sum(len([x for x in frases if x[0]==k])for k in DETALLE))
 
 def codificar(texto,raiz,modelo):
     exigir(texto.strip(),'Escribí una pregunta')
@@ -705,7 +726,7 @@ def _verificar_borde(g):
         esperados.append(('referencia',p['destino'],p['local'],p['lectura']))
         exigir(enlaces==esperados and len(esperados)==5,'Las cuatro filas de F4 y la referencia deben coincidir con el grafo.')
     return dict(marcas_de_borde=25,vectores_de_borde=125,aristas_de_borde=125,entradas_a_borde=25,
-                vectores_de_base=3682,fichas=len(g['clases']),revision_de_aula=g['aula']['banco'])
+                vectores_de_base=3706,fichas=len(g['clases']),revision_de_aula=g['aula']['banco'])
 
 def sugerencias(g,k,j,limite):
     j=0 if j is None else j
@@ -1010,7 +1031,9 @@ def main():
     q.add_argument('--dentro',help='Acotar una búsqueda a la escena seleccionada, por ejemplo trayecto.')
     q.add_argument('--limite',type=int,choices=range(1,11),default=None)
     q.add_argument('--modelo',type=Path,default=Path.home()/'Documents/Anatomy Astra/Coordinacion/busqueda')
+    q.add_argument('--edicion',choices=['completa','pared','integrada'],help='Con --tiempo. Completa = 45:10, pared = 05:01, integrada = 41:52 (heredada).')
     args=q.parse_args()
+    if args.edicion and (not args.tiempo or args.dentro or args.frase is not None):q.error('Indicá --edicion con --tiempo. Para un nodo usá --nodo y --frase.')
     if args.limite is None:args.limite=4 if args.sugerir else 3
     datos=cargar()
     a,g,_,mod,b,filas=datos
@@ -1031,9 +1054,35 @@ def main():
     if args.listar:return [(k,z['titulo'])for k,z in g['escenas'].items()]
     if args.criterio is not None:return criterio(a,args.criterio)
     if args.tiempo is not None:
+        avisos={}
+        if not args.edicion and not args.dentro:
+            sys.path.insert(0,str(Path(__file__).resolve().parent))
+            import recorrido
+            material=recorrido.leer()
+            instante=recorrido.a_ms(args.tiempo)
+            opciones=[]
+            for etiqueta in ('completa','pared'):
+                if instante>=recorrido.ms(material[etiqueta]['cuadros']):continue
+                x=recorrido.resolver(material,etiqueta,instante)
+                cmd=x.get('vista',{}).get('f4',x.get('comando_de_la_frase'))
+                opciones.append(dict(video=x['archivo'],comando=cmd,frase=x['texto'],usar='--edicion '+etiqueta+' --tiempo '+args.tiempo))
+            if instante<g['edicion']['duracion_ms']:
+                clave,n=tiempo(g,args.tiempo)
+                opciones.append(dict(video=g['edicion']['titulo'],comando=ancla(clave,n),frase=nodo(g,clave,n,True)['voz'],usar='--edicion integrada --tiempo '+args.tiempo))
+                avisos=dict(antes_de_interpretar='El minuto existe en varios montajes. Identificá el título y elegí una opción. El detalle heredado que sigue se refiere solo a la película de 41:52.',opciones_por_edicion=opciones)
+            elif opciones:args.edicion='completa'
+            else:raise ValueError('Este tiempo queda fuera de las tres ediciones.')
+        if args.edicion in ('completa','pared'):
+            sys.path.insert(0,str(Path(__file__).resolve().parent))
+            import recorrido
+            res=recorrido.resolver(recorrido.leer(),args.edicion,recorrido.a_ms(args.tiempo))
+            if 'vista' in res:k,j='pared',res['vista']['n']-1
+            elif 'comando_de_la_frase'in res:k,j=res['comando_de_la_frase'].split()[1],int(res['frase_en_clase'])-1
+            else:return {'lectura_del_montaje':res}
+            return dict(lectura_del_montaje=res,**vincular(datos,nodo(g,k,j),k,j))
         k,j=_tiempo_clase(g,args.dentro,args.tiempo) if args.dentro in ('piel','borde','pared') else tiempo(g,args.tiempo)
         exigir(not args.dentro or args.dentro==k,'Esa marca no corresponde a la escena elegida.')
-        return vincular(datos,nodo(g,k,j),k,j)
+        return {**avisos,**vincular(datos,nodo(g,k,j),k,j)}
     if args.nodo:return vincular(datos,nodo(g,args.nodo,j),args.nodo,j)
     excluir=None
     if args.parecidos:

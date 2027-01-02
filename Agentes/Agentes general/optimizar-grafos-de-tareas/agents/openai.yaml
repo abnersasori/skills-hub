@@ -1,0 +1,4 @@
+interface:
+  display_name: "Optimizar grafos de tareas"
+  short_description: "Aprender con el usuario, planificar por bloques y transferir"
+  default_prompt: "Usá $optimizar-grafos-de-tareas para trabajar primero conmigo en mi aplicación. Registrá las decisiones y los ensayos. Después generalizá el planificador y prepará la transferencia al modelo local."

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Documental"
+  short_description: "Del material original al corte final, con imagen y sonido"
+  default_prompt: "Usá $documental para revisar el material y armar un corte que se entienda sin conocer el guion. Conservá las tomas aprobadas y señalá qué falta antes de generar."

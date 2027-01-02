@@ -1,0 +1,300 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Organigrama · Vivienda paramétrica</title>
+<style>
+:root{color-scheme:dark;--bg:#0a151c;--panel:#101f29;--line:#2a3d47;--chalk:#edf5f4;--gray:#abbdc2;--mint:#7be5c3;--sand:#ffcd8e}
+*{box-sizing:border-box}body{background:var(--bg);color:var(--chalk);font:15px/1.52 "Segoe UI",sans-serif;margin:0}button,select,input{font:inherit;accent-color:var(--mint)}button,select,.link{background:#152731;color:var(--chalk);border:1px solid #38505d;border-radius:7px;padding:7px 11px;cursor:pointer;text-decoration:none}button:hover,select:hover,.link:hover{border-color:var(--mint);background:#1d3740}button[aria-pressed=true],.mint{background:var(--mint);border-color:var(--mint);color:#102829;font-weight:600}.mint:hover{color:var(--mint)}:focus-visible{outline:2px solid var(--sand);outline-offset:4px}a{color:var(--mint);text-underline-offset:4px}h1,h2,h3,p,figure{margin:0}h1,h2{font-family:Georgia,serif;font-weight:400;letter-spacing:-.022em}h1{font-size:clamp(28px,2.75vw,44px);line-height:1.16}h2{font-size:29px;line-height:1.23}h3{font-size:17px}small,.label{font:12px Consolas,monospace;color:var(--mint);text-transform:uppercase;letter-spacing:.07em}header,.wrap,footer{padding:18px clamp(14px,2.6vw,46px);max-width:1980px;margin:auto}header{padding-bottom:0}.row,.bar,.controls,.links{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.bar{justify-content:space-between}.row{gap:7px}#kpi{letter-spacing:0;color:var(--sand)}header h1{margin:8px 0}.intro{color:var(--gray);max-width:91ch;font-size:14px}.controls{background:var(--panel);padding:15px 18px;gap:12px;border:1px solid var(--line);border-radius:11px;align-items:flex-end}label{display:grid;gap:5px;min-width:100px;flex-grow:1;font-size:13px;color:var(--gray)}label select,.controls button{font-size:14px;height:38px;width:100%}.slider input{min-width:140px;margin:0;height:38px}#rev{padding:9px 3px 12px;color:var(--gray);font-size:13px}#rev.edit{color:var(--sand)}.surface{display:grid;grid-template-columns:minmax(0,1fr) minmax(325px,25%);gap:14px}main{min-width:0}.canvas,aside,.summary{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--panel)}.canvas>.bar{padding:11px 13px;border-bottom:1px solid var(--line);gap:6px;font-size:14px}.canvas select{max-width:205px}#grafo{width:100%;height:clamp(474px,59vh,815px);display:block;touch-action:none;cursor:grab;background-color:#0b1922;background-image:radial-gradient(circle,#304753 1px,transparent 1px);background-size:17px 17px;user-select:none}#grafo:active{cursor:grabbing}.node{cursor:pointer;outline:none}.node text{pointer-events:none}.node:focus rect:first-child,.node:hover rect:first-child{stroke:#ffcd8e;stroke-width:2.5px}.legend{display:flex;gap:9px 18px;flex-wrap:wrap;font-size:12px;color:var(--gray);padding:11px 14px;border-top:1px solid var(--line)}.legend i{display:inline-block;width:8px;height:8px;border-radius:4px;background:var(--mint);margin-right:5px}.legend span:nth-child(2) i{background:#90bee7}.legend span:nth-child(3) i{background:#f7bd7c}.legend span:nth-child(4) i{background:#788b95}
+aside{padding:20px;overflow:auto;max-height:calc(76vh + 80px);min-height:480px}aside h2,aside h3{margin:8px 0 12px}aside p,.summary p{color:var(--gray);font-size:14px;margin:9px 0}.stat{display:flex;justify-content:space-between;align-items:baseline;gap:10px;border-bottom:1px solid var(--line);padding:6px 0;font-size:14px}.stat b{font-weight:500;color:var(--mint);text-align:right}.stat span{color:#c1d1d4}aside select{width:100%;margin-bottom:5px}#detalle .pill{color:var(--sand);font-size:13px}.mini{background:#f3f0e7;border-radius:8px;padding:6px;margin:14px 0;width:100%;height:194px}.summary{margin-top:14px;padding:18px 20px}.summary h3,.summary h2{margin:4px 0 9px}.sumgrid{display:grid;grid-template-columns:.9fr 1fr;gap:16px}.quick{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 7px}.quick button{padding:5px 9px;font-size:13px}.summary a{font-size:14px}.summary .label{margin-bottom:6px}.links{font-size:14px}.meta{font-size:13px;margin-top:13px;color:var(--gray);overflow-wrap:anywhere}.rating{display:grid;grid-template-columns:64px 1fr 45px;gap:10px;align-items:center;font-size:13px;margin:7px 0}.rating em{font-style:normal;color:var(--gray)}.rating meter{display:block;width:100%;height:16px}.rating b{text-align:right;font-weight:500}.rating.active em{color:var(--sand)}.rating.active{font-weight:600}.rating.gone{opacity:.6}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:12px/1.55 Consolas,monospace;color:var(--gray)}summary{cursor:pointer;color:var(--mint);font-size:14px}details{margin-top:14px}.gaps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.gaps div{border:1px solid var(--line);border-radius:7px;padding:9px;font-size:13px;color:var(--gray)}.gaps b{display:block;color:var(--chalk);font-size:18px}footer{font-size:13px;color:var(--gray);border-top:1px solid var(--line)}
+@media(max-width:1020px){.surface{grid-template-columns:minmax(0,1fr)}aside{max-height:none;min-height:auto}#grafo{height:55vh;min-height:385px}.sumgrid{grid-template-columns:1fr}.mini{height:244px}.controls label{flex:1 1 140px}}@media(max-width:550px){button,select,.link{padding:6px 8px;font-size:13px}.canvas>.bar{padding:10px 7px}.canvas .row{gap:5px}.canvas select{max-width:150px}#grafo{height:420px}.gaps{grid-template-columns:1fr 1fr}.links{font-size:13px}}
+</style></head><body>
+<header><div class="bar"><span class="label">Skills Hub　 /　 Qwen local　 /　 Diseño paramétrico</span><small id="kpi"></small></div>
+<div class="bar"><h1>De la casa a cada mueble</h1><div class="links"><button id="reset">Restablecer</button><button class="mint" id="exportar">Exportar parámetros ↓</button></div></div>
+<p class="intro" id="orden"></p></header>
+<div class="wrap"><div class="controls">
+<label>Prioridad de la casa<select id="prioridad"></select></label>
+<label>Paleta<select id="paleta"></select></label><label>Luz<select id="luz"></select></label>
+<label>Más tiempo para<select id="foco"></select></label><label>Reserva de cierre<select id="reserva"></select></label>
+<label class="slider"><span>Influencia global　<output id="por"></output></span><input id="influencia" type="range" min="0" max="100" step="1"></label>
+</div><p id="rev" role="status"></p>
+<main class="surface"><div class="canvas">
+<div class="bar"><div class="row"><button id="espacio" aria-pressed="true">Distribución</button><button id="piel" aria-pressed="false">Acabados</button><select id="vista" aria-label="Ambiente"></select></div><div class="row"><button aria-label="Alejar" id="menos">−</button><button id="centrar">Encuadrar</button><button aria-label="Acercar" id="mas">+</button></div></div>
+<svg id="grafo" aria-label="Dependencias de la vivienda. Seleccioná una tarjeta para examinar sus datos."></svg>
+<div class="legend"><span><i></i>Dirección</span><span><i></i>Ambiente</span><span><i></i>Selección</span><span><i></i>Pendiente</span><span>Arrastrá el fondo para desplazarte. Usá la rueda para acercarte.</span></div>
+</div><aside id="detalle" aria-live="polite"></aside></main>
+<div class="sumgrid"><div class="summary"><div class="label">Secuencia registrada</div><h3>Orden de las posiciones vigentes</h3><div class="quick" id="secuencia"></div><p id="exp"></p></div><div class="summary"><div class="label">Ejecución local</div><h3>Qué eligió cada parte</h3><p id="fuentes"></p><p id="tiempo"></p><div class="links" id="enlaces"></div></div></div>
+<details class="summary"><summary>Ver la estructura, el presupuesto y los límites de la vista previa</summary>
+<p>El nodo de dirección reparte el tiempo disponible después de descontar la reserva. Cada pieza del ambiente focal recibe un peso de 1,6. Las otras reciben un peso de 1. Los segundos se recalculan antes de cada tarea y son orientativos. El tope para toda la sesión es de 600 s.</p>
+<p>La gráfica combina las preferencias de la casa y de cada ambiente. Los porcentajes son afinidades relativas a esas preferencias. Una puntuación alta no acredita compatibilidad física. La vista previa mantiene las alternativas de la sesión original. Para volver a calcular el diseño, exportá la receta y usá Receta… en Grafo de diseño.</p>
+<p>Los niveles de luz corresponden al objetivo de escena y a sondas de estimación directa. La vista de un GLB depende del visor. El modelo no certifica instalaciones ni mecanismos.</p>
+<pre id="info"></pre></details></div><footer>Organigrama local　 /　 Las variantes conservan el grafo inicial. Para ver un avance más reciente, actualizá esta página.</footer>
+<script>
+const G=@@GRAFO@@, ND=G.nodos, $=i=>document.getElementById(i), obj=Object.keys, cop=x=>JSON.parse(JSON.stringify(x));
+const esc=x=>String(x??'').replace(/[<>&'"]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;',"'":'&#39;','"':'&quot;'}[c]));
+let R=cop(G.receta), layer='espacio', seleccionado='direccion', desplazado=false;
+const zonas=obj(R.zonas), muebles=obj(ND).filter(k=>k.startsWith('pieza/')), mat=obj(ND).filter(k=>k.startsWith('acabado/')).map(k=>k.slice(8));
+const txt={direccion:'Dirección',tiempo:'Presupuesto',luz:'Luz y atmósfera',plano:'Planta',auditoria:'Auditoría',paleta:'Paleta',modelo:'Modelo 3D',centro:'Mesa de centro',mesa_noche:'Mesa de noche',nevera:'Refrigerador',tv:'Mueble de TV',cama_2:'Cama individual',cama:'Cama doble',sofa:'Sofá',estufa:'Estufa',bano:'Baño',pausa:'Pausa',comedor:'Mesa y sillas'};
+const name=k=>txt[k]||k.charAt(0).toUpperCase()+k.slice(1).replaceAll('_',' '), room=z=>ND['zona/'+z]?.nombre||z;
+const nom=k=>k.startsWith('zona/')?room(k.slice(5)):name(k.split('/').pop());
+const fmt=(v,n=1)=>Number(v).toLocaleString('es-ES',{maximumFractionDigits:n}), tiempo=v=>Math.floor(v/60)+' min '+Math.floor(v%60)+' s';
+const label=(v,t)=>'<option value="'+esc(v)+'">'+esc(t)+'</option>', lista=(s,a,n=x=>name(x),v)=>{s.innerHTML=a.map(x=>label(x,n(x))).join('');s.value=v};
+const campo=(n,v)=>'<div class="stat"><span>'+esc(n)+'</span><b>'+esc(v)+'</b></div>', parrafo=x=>'<p>'+esc(x)+'</p>', enl=(txt,url)=>'<a target="_blank" rel="noopener" href="'+esc(url)+'">'+esc(txt)+'</a>';
+const original=()=>JSON.stringify(R)==JSON.stringify(G.receta);
+const agotar=()=>G.entrega?.estado==='verificado';
+function preparar(){
+ $('orden').textContent=G.meta;
+ $('kpi').textContent=G.ejecucion.length+' / 18 grupos　 ·　 '+G.consultas+' consultas　 ·　 '+tiempo(G.tiempo_s)+(agotar()?'　 ·　 GLB verificado':'　 ·　 Avance');
+ lista($('prioridad'),obj(G.perfiles),name,R.prioridad);lista($('foco'),zonas,room,R.foco);
+ lista($('paleta'),obj(G.materiales),name,R.paleta);lista($('luz'),obj(G.luces),name,R.luz);
+ lista($('reserva'),['60','90','120'],x=>x+' s',R.reserva);
+ $('influencia').value=R.influencia;lista($('vista'),['todo',...zonas],k=>k==='todo'?'Todos los ambientes':room(k),'todo');
+ $('secuencia').innerHTML=G.ejecucion.map((k,i)=>'<button data-pieza="'+esc(k)+'">'+String(i+1).padStart(2,'0')+'　'+esc(name(k))+'</button>').join('');
+ for(const b of $('secuencia').querySelectorAll('button'))b.onclick=()=>{capa('espacio');$('vista').value=ND['pieza/'+b.dataset.pieza].zona;seleccionado='pieza/'+b.dataset.pieza;actualizar(true);$('grafo').scrollIntoView({block:'nearest'})};
+ let a=G.revisiones.filter(x=>x.efecto==='conservar'&&x.evidencia).length;
+ $('exp').textContent=G.revisiones.length+' pausas. El motor conservó '+a+' bloques tras una objeción sin evidencia. La secuencia contiene la última posición aceptada de cada pieza.';
+ const origen=ND.direccion.origen,manual=obj(origen).filter(k=>origen[k]==='usuario');
+ $('fuentes').textContent=(manual.length?'El usuario fijó los campos '+manual.join(', ')+'.':'Qwen eligió los parámetros generales.')+' La biblioteca aportó las piezas y las reglas de comprobación. El modelo eligió las anclas y las posiciones entre alternativas.';
+ $('tiempo').textContent='Reserva de la sesión registrada de '+G.receta.reserva+' s. Tiempo total de '+tiempo(G.tiempo_s)+'.';
+ $('enlaces').innerHTML=enl('Grafo JSON','grafo-parametrico.json')+enl('Variante','variante.json')+enl('Receta original','parametros.json')+(agotar()?enl('Ficha del trabajo','resultado.html')+enl('Modelo GLB','modelo.glb'):'');
+ $('info').textContent=JSON.stringify({modelo:G.modelo,nodos:obj(ND).length,aristas:Object.values(ND).reduce((s,n)=>s+n.requiere.length,0),patron:G.referencia,variante:G.version,orden_topologico:G.orden_topologico},null,2);
+}
+
+
+const selec=(r,k)=>r['zona/'+k], basekey=k=>k.split('/').pop();
+const grupo=z=>muebles.filter(k=>ND[k].zona===z);
+const extra=k=>G.ensayos.filter(u=>u.pieza===k);
+const pesos=z=>G.perfiles[R.prioridad].map((w,i)=>(w*R.influencia+G.perfiles[R.zonas[z]][i]*(100-R.influencia))/100);
+function preferir(z,o){
+ const w=pesos(z);
+ return w.reduce((s,t,i)=>s+t*o.criterios[G.criterios[i]],0)/w.reduce((a,b)=>a+b,0)
+}
+function repartir(k){
+ const original=ND.tiempo.asignacion_s;
+ const disponible=Math.max(0,Object.values(original).reduce((a,b)=>a+b,0)+ND.tiempo.reserva_s-Number(R.reserva));
+ return disponible*(ND[k].zona===R.foco?1.6:1)/(muebles.length+.6*grupo(R.foco).length)
+}
+const total=z=>grupo(z).reduce((a,b)=>a+repartir(b),0);
+const abreviar=(x,m=23)=>String(x).length>m?String(x).slice(0,m-1)+'…':x;
+function sub(k){
+ const d=ND[k],t=basekey(k);
+ if(k==='direccion')return name(R.prioridad);
+ if(k==='tiempo')return 'Reserva de '+R.reserva+' s';
+ if(k==='plano')return G.plano.envolvente.map(x=>fmt(x/1000,2)).join(' × ')+' m';
+ if(k==='paleta')return name(R.paleta);
+ if(k==='luz')return name(R.luz)+' · '+G.luces[R.luz].temperatura+' K';
+ if(k==='auditoria'||k==='modelo')return name(d.estado);
+ if(k.startsWith('zona/'))return name(R.zonas[t])+' · '+fmt(total(t),0)+' s';
+ if(k.startsWith('pieza/'))return d.codigo?d.codigo+'  ·  '+fmt(d.duracion_s)+' s':name(d.estado);
+ return d.seleccion&&(G.materiales[R.paleta][t]||[]).includes(d.seleccion)?name(d.seleccion):d.seleccion?'Requiere elección':name(d.estado)
+}
+let boxes={}, vb, encuadre;
+const W=181,H=64;
+function diagrama(){
+ boxes={};
+ const rows=($('vista').value==='todo'||layer==='piel')?zonas:[$('vista').value];
+ let h=0;
+ function poner(k,x,y){boxes[k]={x:x,y:y-H/2}}
+ if(layer==='espacio'){
+   let y=0;
+   for(const z of rows){
+     let ini='pieza/'+ND['zona/'+z].primero;
+     let resto=grupo(z).filter(n=>n!==ini);
+     let alto=Math.max(1,resto.length)*80, centro=y+alto/2;
+     poner('zona/'+z,428,centro);poner(ini,650,centro);
+     resto.forEach((k,i)=>poner(k,875,y+40+i*80));y+=alto+15;
+   }
+   h=Math.max(240,y-15);
+   if(y-15<240)for(const n of Object.values(boxes))n.y+=(240-y+15)/2;
+   poner('direccion',0,h/2-58);poner('tiempo',214,h/2);poner('plano',0,h/2+58);poner('auditoria',1100,h/2)
+ }else{
+   h=552;
+   poner('direccion',0,221);poner('plano',0,331);poner('paleta',225,65);poner('luz',225,487);poner('auditoria',225,276);
+   mat.forEach((k,i)=>poner('acabado/'+k,454+224*Math.floor(i/2),i%2?352:200));poner('modelo',1350,276)
+ }
+ const all=Object.keys(boxes), fin=Math.max(...Object.values(boxes).map(b=>b.x))+W;
+ encuadre=[-20,-10,fin+40,h+20];
+ if(!boxes[seleccionado])seleccionado='direccion';
+ const previos=new Set(), heredan=new Set();
+ function marcar(k){for(const u of ND[k].requiere)if(!previos.has(u)){previos.add(u);marcar(u)}}
+ marcar(seleccionado);
+ for(const k of G.orden_topologico)if(ND[k].requiere.some(x=>x===seleccionado||heredan.has(x)))heredan.add(k);
+ let lineas=[],nodos=[];
+ for(const k of all){
+  const d=ND[k],b=boxes[k],focus=k===seleccionado;
+  for(const p of d.requiere){
+   if(!boxes[p])continue;
+   let x=boxes[p].x+W,y=boxes[p].y+H/2, x2=b.x,y2=b.y+H/2,dx=(x2-x)*.4;
+   let color=p===seleccionado?'#ffc67f':focus?'#7ce5c5':'#7192a1';
+   let alto=focus||p===seleccionado,trans=alto ? .94 : .39;
+   let path='M'+x+' '+y+' C'+(x+dx)+' '+y+' '+(x2-dx)+' '+y2+' '+x2+' '+y2;
+   if(x2-x>265){
+      let yy;
+      if(layer==='piel')yy=p==='paleta'?95:p==='luz'?457:(p==='auditoria'?276:(y>276?407:145));
+      else if(k==='auditoria')yy=y-37;
+      else yy=p==='direccion'?h/2-66:h/2+66;
+      path='M'+x+' '+y+' C'+(x+26)+' '+y+' '+(x+22)+' '+yy+' '+(x+45)+' '+yy+' L'+(x2-30)+' '+yy+' C'+(x2-10)+' '+yy+' '+(x2-28)+' '+y2+' '+x2+' '+y2;
+   }
+   lineas.push({alto,svg:'<path d="'+path+'" opacity="'+trans+'" stroke="'+color+'" fill="none" stroke-width="'+(alto?2.3:1.6)+'"/>'})
+  }
+  let num=k.startsWith('pieza/')?G.ejecucion.indexOf(basekey(k))+1:0;
+  let status=d.estado==='pendiente'?'#8297a0':k.startsWith('zona/')?'#90bee7':k.startsWith('pieza/')||k.startsWith('acabado/')?'#ffce8d':'#7be5c3';
+  const rel=previos.has(k)||heredan.has(k), fill=focus?'#254d49':rel?'#192e3a':'#12232e';
+  let t=nom(k), top=abreviar(t,num?17:21);
+  nodos.push('<g class="node" data-n="'+esc(k)+'" role="button" tabindex="0" aria-label="'+esc(t+' · '+sub(k))+'" aria-pressed="'+focus+'" transform="translate('+b.x+' '+b.y+')"><title>'+esc(t+' · '+sub(k))+'</title><rect width="'+W+'" height="'+H+'" rx="9" fill="'+fill+'" stroke="'+(focus?'#7be5c3':rel?'#4c6b7b':'#294350')+'" stroke-width="'+(focus?2.8:1.25)+'"/><circle r="4.5" cy="32" cx="0" fill="'+status+'"/><text x="14" y="25" fill="#eff6f5" font-size="'+(top.length>18?'14':'15')+'" font-weight="600">'+esc(top)+'</text>'+(num?'<text x="168" y="25" fill="#f8ca8d" font-family="Consolas,monospace" text-anchor="end" font-size="13">'+String(num).padStart(2,'0')+'</text>':'')+'<text x="14" y="47" font-size="13" fill="#c3d5d8">'+esc(abreviar(sub(k),24))+'</text>'+(k!=='modelo'?'<circle r="4.5" cy="32" cx="'+W+'" fill="'+status+'"/>':'')+'</g>')
+ }
+ $('grafo').innerHTML=lineas.sort((a,b)=>a.alto-b.alto).map(x=>x.svg).join('')+nodos.join('');
+}
+
+
+function mini(z=null,k=null){
+ const [x,y,w,h]=z?G.plano.zonas[z]:[0,0,...G.plano.envolvente];
+ const fuente=(z?190:430), g=G.plano.zonas, m=180;
+ let p='<svg class="mini" role="img" aria-label="Planta de las posiciones registradas" viewBox="'+[x-m,y-m,w+m*2,h+m*2].join(' ')+'">';
+ function caja(a,b,w,h,fill,stroke){return '<rect x="'+a+'" y="'+b+'" width="'+w+'" height="'+h+'" fill="'+fill+'" stroke="'+stroke+'" stroke-width="'+(z?30:65)+'"/>'}
+ for(const [i,a]of Object.entries(g))if(!z||i===z)p+=caja(...a,i===R.foco?'#e8efe4':'#fffaf1','#39535b');
+ for(const item of muebles){
+   const n=ND[item];
+   if(!n.codigo||z&&n.zona!==z)continue;
+   const a=extra(basekey(item)).slice().reverse().find(q=>q.eleccion===n.codigo&&q.resultado==='admitida')?.alternativas.find(o=>o.codigo===n.codigo);
+   if(!a)continue;
+   p+='<g><title>'+esc(nom(item)+' · '+n.codigo)+'</title>'+caja(...a.caja,item===k?'#ea9a52':'#95c5b8','#346a69')+'</g>';
+   if(z){let [cx,cy]=a.centro;p+='<text font-size="'+fuente+'" x="'+cx+'" y="'+(cy+60)+'" text-anchor="middle" fill="#0c3035" font-weight="650">'+esc(n.codigo)+'</text>'}
+ }
+ if(!z)for(const [i,[a,b,u,v]]of Object.entries(g))p+='<text font-size="'+fuente+'" text-anchor="middle" fill="#173136" style="paint-order:stroke;stroke:#fffaf1;stroke-width:90px" x="'+(a+u/2)+'" y="'+(b+v/2+100)+'">'+esc(i==='pasillo'?'Paso':abreviar(room(i),17))+'</text>';
+ return p+'</svg>'
+}
+function panel(quiet=false){
+ let k=seleccionado,d=ND[k],t=basekey(k),z=d.zona,etiqueta={intencion:'01　 Casa',planta:'Entrada',reparto:'Reloj',ambiente:'02　 Ambiente',mueble:'03　 Mueble',familia:'Materiales',iluminacion:'Luz',superficie:'04　 Superficie',comprobacion:'Control',entrega:'Entrega'};
+ const titulo=x=>'<h3>'+esc(x)+'</h3>';
+ const link=(id,x)=>'<button data-ir="'+esc(id)+'">'+esc(x||nom(id))+'</button>';
+ let html='<div class="bar"><small>'+esc(etiqueta[d.tipo])+'</small><span class="pill">'+esc(name(d.estado))+'</span></div><h2>'+esc(nom(k))+'</h2>';
+ const inicios=Object.entries(ND.direccion.origen);
+ if(k==='direccion'){
+   html+=parrafo('Seleccioná un ambiente para cambiar su prioridad o un mueble para ver qué opciones recibió Qwen.')+mini()+campo('Prioridad',name(R.prioridad))+campo('Foco',room(R.foco))+campo('Paleta',name(R.paleta))+campo('Luz',name(R.luz))+campo('Influencia global',R.influencia+' %');
+   html+=titulo('Dirección registrada')+inicios.map(([key,autor])=>campo(name(key),G.receta[key]+' · '+(autor==='usuario'?'usuario':'Qwen'))).join('')+(d.consulta?parrafo('Consulta '+d.consulta+' para los campos abiertos.'):parrafo('El usuario fijó la dirección completa.'));
+ }else if(k==='plano'){
+   html+=mini()+parrafo('Cotas a ejes según la planta detectada. Los rótulos se interpretan con el formato de planta de Skills Hub.')+obj(G.plano.zonas).map(u=>campo(u==='pasillo'?'Paso':room(u),G.plano.zonas[u].slice(2).map(i=>fmt(i/1000,2)).join(' × ')+' m')).join('');
+   html+='<div class="meta">SHA-256　'+esc(d.sha256)+'</div>';
+ }else if(k==='tiempo'){
+   html+=campo('Tope',G.limite_s+' s')+campo('Reserva propuesta',R.reserva+' s')+campo('Preferencia',room(R.foco))+titulo('Reparto inicial por ambiente')+zonas.map(i=>campo(room(i),fmt(total(i))+' s')).join('');
+   html+=parrafo('El saldo se recalcula después de cada decisión. La reserva guía el tamaño de los menús y las revisiones. El reloj global fija el corte real.')+titulo('Tiempo de sesión registrado')+campo('Transcurrido',tiempo(G.tiempo_s))+campo('Consultas',G.consultas+' de 60');
+ }else if(k.startsWith('zona/')){
+   const s=ND[k];html+='<label>Criterio de este ambiente<select id="local"></select></label>'+mini(t)+campo('Primera pieza',name(s.primero))+campo('Consulta de ancla',G.consulta_anclas)+campo('Criterio registrado',name(s.criterio))+campo('Decidido por',s.origen==='usuario'?'Usuario':'Qwen · '+s.consulta)+campo('Tiempo inicial',fmt(total(t))+' s');
+   html+=titulo('Pesos combinados')+G.criterios.map((a,i)=>campo(name(a),fmt(pesos(t)[i],2))).join('')+parrafo('Influencia de la casa del '+R.influencia+' %. El resto proviene de este ambiente.');
+   html+='<div class="quick">'+grupo(t).map(id=>link(id)).join('')+'</div>';
+ }else if(k.startsWith('pieza/')){
+   const intentos=extra(t),e=intentos.slice().reverse().find(q=>q.eleccion===d.codigo&&q.resultado==='admitida')||intentos.at(-1);
+   html+=campo('Ambiente',room(z))+campo('Dimensiones en mm',d.medida_mm.join(' × '))+mini(z,k)+campo('Prioridad local',name(R.zonas[z]))+campo('Reparto inicial',fmt(repartir(k))+' s');
+   if(e){
+    let opciones=e.alternativas.map(o=>({...o,puntos:preferir(z,o)})).sort((a,b)=>b.puntos-a.puntos||a.orden-b.orden);
+    let real=opciones.find(o=>o.codigo===e.eleccion);
+    html+=titulo('Decisión registrada')+campo('Consultas',e.consulta===e.fin_consulta?e.consulta:e.consulta+' a '+(e.fin_consulta||'…'))+campo('Asignado en ese paso',fmt(e.asignado_s)+' s')+campo('Duración de la consulta',fmt(e.duracion_s||0)+' s')+campo('Intentos de ubicación',intentos.length)+campo('Posición vigente',d.codigo||'Pendiente');
+    if(real)html+=campo('Centro en mm',real.centro.map(x=>fmt(x)).join(' · '))+campo('Siguiente',name(e.siguiente||'fin'));
+    html+=titulo('Afinidad entre las opciones')+parrafo('Las barras comparan las '+e.menu.length+' alternativas que recibió el modelo. La marca ● indica su elección. Los controles recalculan los porcentajes.');
+    let registros=opciones.filter(o=>e.menu.includes(o.codigo));
+    const fila=o=>'<div class="rating '+(o===real?'active':'')+'"><em>'+(o===real?'● ':'')+esc(o.codigo)+'</em><meter min="0" max="1" value="'+o.puntos+'"></meter><b>'+fmt(o.puntos*100,0)+' %</b></div>';
+    html+=registros.map(fila).join('');
+    if(real)html+=titulo('Criterios para '+real.codigo)+G.criterios.map((a,i)=>campo(name(a),fmt(100*real.criterios[a],0)+' %　× '+fmt(pesos(z)[i],2))).join('');
+    if(e.alternativas.length>registros.length)html+='<details><summary>Otras '+(opciones.length-registros.length)+' candidatas antes del filtro</summary>'+opciones.filter(o=>!e.menu.includes(o.codigo)).map(fila).join('')+'</details>';
+    if(intentos.length>1)html+='<details><summary>Historial del mueble</summary>'+intentos.map(u=>campo('Consulta '+u.consulta,(u.eleccion||'—')+' · '+(u.resultado||'en curso'))).join('')+'</details>';
+   }else html+=parrafo('Pendiente de consulta.');
+ }else if(k==='paleta'||k.startsWith('acabado/')){
+   html+=campo('Familia',name(R.paleta))+parrafo('Cada nombre representa una ficha completa de la biblioteca. La vista previa señala las opciones que habría que volver a decidir.');
+   for(const i of (k==='paleta'?mat:[t])){
+    const opciones=G.materiales[R.paleta][i], g=ND['acabado/'+i];
+    html+=titulo(name(i))+campo('Resultado registrado',g.seleccion||'Pendiente')+(g.consulta?campo('Consulta',g.consulta):'')+parrafo(opciones.map(name).join(' · '));
+    if(g.seleccion&&!opciones.includes(g.seleccion))html+='<span class="pill">Hace falta otra elección.</span>'
+   }
+ }else if(k==='luz'){
+   const l=G.luces[R.luz];html+=campo('Hora',l.hora+' h')+campo('Temperatura',l.temperatura+' K')+campo('Objetivo',l.lux+' lx')+titulo('Sondas de la escena guardada')+parrafo('Luz de '+G.receta.luz+'. Cada sonda estima el aporte natural y la luz total en un punto del ambiente.');
+   for(const [zona,q]of Object.entries(d.sondas)){
+     html+=campo(zona==='pasillo'?'Paso':room(zona),fmt(q.natural_lx)+' → '+fmt(q.estimada_lx)+' lx');
+     if(q.deficit_lx>.05)html+='<span class="pill">Faltan '+fmt(q.deficit_lx)+' lx para la meta local de '+fmt(q.objetivo_lx)+' lx.</span>'
+   }
+   html+=parrafo('La biblioteca asigna al pasillo la mitad del objetivo general.');
+   if(R.luz!==G.receta.luz)html+=parrafo('Una nueva ejecución recalculará las sondas con este perfil.');
+ }else if(k==='auditoria'){
+   html+=mini()+campo('Grupos aceptados',G.ejecucion.length+' de 18')+campo('Pausas',G.revisiones.length)+parrafo('El motor contrasta los dictámenes con la geometría presente. Al cierre comprueba también los módulos de cocina y los accesos de la casa.');
+   for(const v of G.revisiones)html+=campo('Consulta '+v.consulta,(v.dictamen||'sin dato').replaceAll('_',' ')+' → '+v.efecto.replaceAll('_',' '))+(v.evidencia?parrafo(v.evidencia.pares+' pares. '+v.evidencia.hallazgos.length+' conflictos probados.'):'');
+   if(agotar())html+=enl('Auditoría completa','auditoria.json')
+ }else if(k==='modelo'){
+   html+=mini()+campo('Estado',G.entrega?.estado||'Avance')+parrafo('El modelo entrega la distribución y los materiales de la sesión registrada.');
+   if(agotar())html+='<div class="links">'+enl('Modelo GLB','modelo.glb')+enl('Ficha del trabajo','resultado.html')+'</div><div class="meta">SHA-256　'+esc(G.entrega.modelo)+'</div>'
+ }
+ let conexiones=d.requiere;
+ if(conexiones.length)html+='<details><summary>Depende de '+conexiones.length+' '+(conexiones.length===1?'nodo':'nodos')+'</summary><div class="quick">'+conexiones.map(i=>link(i)).join('')+'</div></details>';
+ const pane=$('detalle'),prev=pane.scrollTop;pane.innerHTML=html; pane.scrollTop=quiet?prev:0;
+ for(const b of pane.querySelectorAll('[data-ir]'))b.onclick=()=>ir(b.dataset.ir);
+ if($('local')){
+   lista($('local'),obj(G.perfiles),name,R.zonas[t]);
+   $('local').onchange=e=>{R.zonas[t]=e.target.value;actualizar(false,true);$('local').focus({preventScroll:true})}
+ }
+}
+
+
+const svg=$('grafo');
+function ver(n){vb=n;svg.setAttribute('viewBox',vb.join(' '))}
+function zoom(factor,pt=null){
+ const [x,y,w,h]=vb, ox=pt?.x??(x+w/2), oy=pt?.y??(y+h/2);
+ const ratio=Math.min(encuadre[2]*1.6,Math.max(encuadre[2]*.125,w*factor))/w;
+ ver([ox+(x-ox)*ratio,oy+(y-oy)*ratio,w*ratio,h*ratio])
+}
+function actualizar(centrar=false,quiet=false){
+ $('por').textContent=R.influencia+' %';
+ $('rev').textContent=original()?'Sesión registrada. Elegí un nodo para ver sus decisiones, dependencias y tiempos.':'Vista previa. Cambian los pesos, el presupuesto y los filtros. El plano y el GLB originales se conservan. Para aplicar la receta, exportala y abrila en Skills Hub.';
+ $('rev').className=original()?'':'edit';diagrama();if(centrar||!vb)ver(encuadre.slice());panel(quiet)
+}
+function capa(t){
+ layer=t;$('piel').setAttribute('aria-pressed',t==='piel');$('espacio').setAttribute('aria-pressed',t==='espacio');$('vista').hidden=t==='piel'
+}
+function ir(k,centrar=false){
+ if(k.startsWith('acabado/')||['modelo','luz','paleta'].includes(k)){
+  if(layer!=='piel'){centrar=true;capa('piel')}
+ }else if(k.startsWith('pieza/')||k.startsWith('zona/')||k==='tiempo'){
+  if(layer!=='espacio'){centrar=true;capa('espacio')}
+  const z=ND[k].zona||(k.startsWith('zona/')&&basekey(k));
+  if(z&&$('vista').value!=='todo'&&$('vista').value!==z){$('vista').value=z;centrar=true}
+ }
+ seleccionado=k;actualizar(centrar);
+ if(matchMedia('(max-width:1020px)').matches)$('detalle').scrollIntoView({block:'start'})
+}
+let drag=null;
+const pt=e=>new DOMPoint(e.clientX,e.clientY).matrixTransform(svg.getScreenCTM().inverse());
+svg.addEventListener('pointerdown',e=>{
+ if(e.button!==0)return;
+ desplazado=false;drag={x:e.clientX,y:e.clientY,orig:vb.slice(),esc:svg.getScreenCTM().a,id:e.pointerId,nodo:e.target.closest('.node')?.dataset.n};
+ svg.setPointerCapture(e.pointerId)
+});
+svg.addEventListener('pointermove',e=>{
+ if(!drag||drag.id!==e.pointerId)return;
+ const a=e.clientX-drag.x,b=e.clientY-drag.y;
+ if(Math.abs(a)+Math.abs(b)>4)desplazado=true;
+ if(desplazado){let v=drag.orig.slice();v[0]-=a/drag.esc;v[1]-=b/drag.esc;ver(v)}
+});
+svg.addEventListener('pointerup',e=>{
+ if(!drag||drag.id!==e.pointerId)return;
+ const nodo=drag.nodo;drag=null;
+ if(!desplazado&&nodo)ir(nodo)
+});
+svg.addEventListener('pointercancel',()=>drag=null);
+svg.addEventListener('keydown',e=>{
+ const k=e.target.closest('.node')?.dataset.n;
+ if(k&&['Enter',' '].includes(e.key)){e.preventDefault();ir(k);svg.querySelector('[data-n="'+k+'"]')?.focus({preventScroll:true})}
+});
+svg.addEventListener('wheel',e=>{if(!e.deltaY)return;e.preventDefault();zoom(e.deltaY>0?1.14:.875,pt(e))},{passive:false});
+$('mas').onclick=()=>zoom(.78);$('menos').onclick=()=>zoom(1/.78);$('centrar').onclick=()=>ver(encuadre.slice());
+$('vista').onchange=()=>{seleccionado=$('vista').value==='todo'?'direccion':'zona/'+$('vista').value;actualizar(true)};
+for(const t of ['espacio','piel'])$(t).onclick=()=>{capa(t);seleccionado=t==='espacio'?'direccion':'paleta';actualizar(true)};
+for(const id of ['prioridad','paleta','foco','luz','reserva']){
+ $(id).onchange=()=>{
+  R[id]=$(id).value;
+  if(id==='paleta'||id==='luz'){let cambio=layer!=='piel';capa('piel');seleccionado=id;actualizar(cambio)}
+  else if(id==='foco'||id==='reserva'){let cambio=layer!=='espacio';capa('espacio');seleccionado='tiempo';actualizar(cambio)}
+  else actualizar(false,true)
+ }
+}
+$('influencia').oninput=e=>{R.influencia=+e.target.value;actualizar(false,true)};
+$('reset').onclick=()=>{R=cop(G.receta);capa('espacio');seleccionado='direccion';preparar();actualizar(true)};
+$('exportar').onclick=()=>{
+ const b=new Blob([JSON.stringify(R,null,2)],{type:'application/json'}),url=URL.createObjectURL(b),a=document.createElement('a');
+ a.download='parametros-vivienda.json';a.href=url;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2500)
+};
+preparar();actualizar(true);
+</script></body></html>

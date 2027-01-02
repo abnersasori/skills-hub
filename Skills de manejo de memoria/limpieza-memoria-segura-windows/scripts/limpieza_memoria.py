@@ -50,7 +50,11 @@ KEEP_CONTEXT_EXTS = {
 MAX_KEEP_CONTEXT_BYTES = 5 * 1024 * 1024  # 5 MB
 
 PROTECTED_DIR_NAMES = {"outputs", "no_borrar", "final", "entregables", "imagenes_clave"}
-LOCK_MARKER_FILES = {".no_borrar", "no_borrar.txt"}
+LOCK_MARKER_FILES = {".no_borrar", "no_borrar.txt", "manifest_vivo.json"}
+PROTECTED_3D_MODEL_EXTS = {
+    ".glb", ".gltf", ".fbx", ".blend", ".3dm", ".gh", ".ghx",
+    ".sldprt", ".sldasm", ".f3d", ".step", ".stp", ".stl",
+}
 IMAGE_CURATED_EXTS = {".png", ".jpg", ".jpeg", ".webp"}
 FRAME_DUMP_THRESHOLD = 40  # <40 imagenes en una carpeta = curadas/referencia (NO borrar)
 
@@ -342,9 +346,42 @@ def _run_ps_json(ps_script: str) -> Any:
     return parsed if isinstance(parsed, list) else []
 
 
+def _direct_python_script(target: str, arguments: str, wd: str) -> str:
+    """Identifica solamente el programa .py/.pyw de una ejecución directa de Python."""
+    import re
+    if not arguments or not re.fullmatch(r"(?:py|python)w?(?:\d+(?:\.\d+)*)?(?:\.exe)?",
+                                      os.path.basename(target),re.I):
+        return ""
+    import shlex
+    try:
+        parts=iter(shlex.split(arguments, posix=False))
+        for item in parts:
+            part=item.strip('"')
+            if part in ("-m", "-c", "-") or part.startswith(("-c","-m")):
+                return ""
+            if part in ("-W", "-X", "--check-hash-based-pycs"):
+                next(parts,None)
+                continue
+            if part.startswith("-"):
+                continue
+            if not part.lower().endswith((".py", ".pyw")):
+                return ""
+            script=os.path.expandvars(part)
+            if os.path.isabs(script):
+                return os.path.normpath(script)
+            # No resolver un nombre relativo respecto del directorio donde corre la auditoría.
+            if not wd or not os.path.isabs(os.path.expandvars(wd)):
+                return script
+            return os.path.normpath(os.path.join(os.path.expandvars(wd),script))
+    except ValueError:
+        return ""
+    return ""
+
+
 def get_desktop_shortcuts() -> list[dict[str, Any]]:
     ps = r"""
-$ErrorActionPreference = 'SilentlyContinue'
+[Console]::OutputEncoding = [System.Text.UTF8Encoding]::new($false)
+$ErrorActionPreference = 'Stop'
 $sh = New-Object -ComObject WScript.Shell
 $items = @(Get-ChildItem -Path '~/Desktop' -Filter '*.lnk' | ForEach-Object {
     $s = $sh.CreateShortcut($_.FullName)
@@ -352,6 +389,7 @@ $items = @(Get-ChildItem -Path '~/Desktop' -Filter '*.lnk' | ForEach-Object {
         name        = $_.Name
         full_path   = $_.FullName
         target      = [string]$s.TargetPath
+        arguments   = [string]$s.Arguments
         working_dir = [string]$s.WorkingDirectory
         icon_raw    = [string]$s.IconLocation
     }
@@ -367,13 +405,18 @@ $items | ConvertTo-Json -Depth 3 -Compress
         icon_path = icon_raw.split(",", 1)[0].strip().strip('"') if icon_raw else ""
         icon_exp = os.path.expandvars(icon_path) if icon_path else ""
         target_exp = os.path.expandvars(target) if target else ""
-        target_exists = True if not target_exp else os.path.exists(target_exp)
+        script = _direct_python_script(target_exp,item.get("arguments") or "",wd)
+        script_exists = bool(os.path.isabs(script) and os.path.isfile(lp(script))) if script else None
+        # No guardar la línea de argumentos. Puede contener datos privados.
+        target_exists = (True if not target_exp else os.path.exists(target_exp)) and script_exists is not False
         icon_exists = True if not icon_exp else os.path.exists(icon_exp)
         result.append({
             "name": item.get("name", ""),
             "full_path": item.get("full_path", ""),
             "target": target,
             "working_dir": wd,
+            "python_script": script,
+            "python_script_exists": script_exists,
             "icon_raw": icon_raw,
             "icon_path": icon_exp,
             "target_exists": target_exists,
@@ -385,10 +428,9 @@ $items | ConvertTo-Json -Depth 3 -Compress
 def get_shortcut_protected_paths(shortcuts: list[dict[str, Any]]) -> list[str]:
     paths: list[str] = []
     for s in shortcuts:
-        if s.get("target"):
-            paths.append(s["target"])
-        if s.get("working_dir"):
-            paths.append(s["working_dir"])
+        for key in ("target", "working_dir", "python_script", "icon_path", "full_path"):
+            if s.get(key):
+                paths.append(os.path.expandvars(s[key]))
     return paths
 
 
@@ -452,6 +494,8 @@ def dir_stats(root: str) -> dict[str, Any]:
 
 def classify_reclaimable_file(fp: str, st: os.stat_result) -> bool:
     ext = os.path.splitext(fp)[1].lower()
+    if ext in PROTECTED_3D_MODEL_EXTS:
+        return False
     if ext in KEEP_CONTEXT_EXTS and st.st_size <= MAX_KEEP_CONTEXT_BYTES:
         return False
     return True
@@ -765,7 +809,25 @@ def cmd_clean_ai(args: argparse.Namespace) -> dict[str, Any]:
                     continue
                 for sub in ("work", "tmp", "browser_sandbox"):
                     sub_p = os.path.join(chat_p, sub)
-                    if os.path.isdir(lp(sub_p)):
+                    if not os.path.isdir(lp(sub_p)):
+                        continue
+                    if sub == "work":
+                        st_w = dir_stats(sub_p)
+                        age_w = (now - st_w["newest_mtime"]) / 60.0 if st_w["newest_mtime"] else 999999.0
+                        if age_w >= min_age_codex:
+                            process_temp_dir(sub_p, "codex_work", min_age_codex, chat_guard_dir=chat_p)
+                        else:
+                            prot_chat, reason_chat = is_protected_path(chat_p, lnk_paths)
+                            if prot_chat:
+                                skipped.append({"path": sub_p, "reason": reason_chat})
+                            elif process_references_dir(procs, chat_p):
+                                skipped.append({"path": sub_p, "reason": "active_process:chat"})
+                            else:
+                                for child in sorted(os.listdir(lp(sub_p))):
+                                    child_p = os.path.join(sub_p, child)
+                                    if os.path.isdir(lp(child_p)) and not is_dir_reparse(child_p):
+                                        process_temp_dir(child_p, "codex_work_sub", min_age_codex, chat_guard_dir=child_p)
+                    else:
                         process_temp_dir(sub_p, f"codex_{sub}", min_age_codex, chat_guard_dir=chat_p)
 
                 # Archivos sueltos .raw / .pcm >= 50 MB en raiz de chat inactivo (nunca en outputs)
@@ -1090,11 +1152,36 @@ def cmd_clean_caches(args: argparse.Namespace) -> dict[str, Any]:
 # ---------------------------------------------------------------------------
 
 def _dedup_domain(roots: list[str], label: str, min_bytes: int, apply_mode: bool) -> dict[str, Any]:
+    # Las mismas exclusiones se aplican al archivo maestro y a sus posibles copias.
+    shortcuts = get_desktop_shortcuts()
+    if not shortcuts and any(DESKTOP_DIR.glob("*.lnk")):
+        raise RuntimeError("Faltan los destinos de los accesos. No se puede comparar el dominio.")
+    lnk_paths = get_shortcut_protected_paths(shortcuts)
+    candidates = []
+    prior = {}
+    def no_tocar(p):
+        return is_protected_path(strip_lp(p), lnk_paths)[0]
+    def intacto(p):
+        try:
+            st = os.lstat(lp(p))
+            return (st.st_dev, st.st_ino, st.st_size, st.st_mtime_ns) == prior[p] and not no_tocar(p)
+        except OSError:
+            return False
     by_sz: dict[tuple[str, int], list[str]] = {}
     for r in roots:
         if not os.path.isdir(lp(r)):
             continue
+        if is_dir_reparse(r) or is_protected_path(r)[0]:
+            continue
         for dp, dns, fns in os.walk(lp(r)):
+            # No tratar como protegido todo el Escritorio solo porque contiene un acceso.
+            current = norm_win(dp)
+            if (any(name.lower() in LOCK_MARKER_FILES for name in fns)
+                    or is_outputs_path(current)
+                    or any(is_under_or_equal(current, pre) for pre in PROTECTED_PREFIXES)
+                    or any(is_under_or_equal(current, pre) for pre in lnk_paths if pre)):
+                dns[:] = []
+                continue
             dns[:] = [d for d in dns if d.lower() != ".git" and not is_dir_reparse(os.path.join(dp, d))]
             for f in fns:
                 ext = os.path.splitext(f)[1].lower()
@@ -1105,7 +1192,9 @@ def _dedup_domain(roots: list[str], label: str, min_bytes: int, apply_mode: bool
                     st = os.lstat(fp)
                     if is_cloud_only(st):
                         continue
-                    if st.st_size >= min_bytes:
+                    if (st.st_size >= min_bytes and st.st_nlink == 1 and not os.path.islink(fp)
+                            and not no_tocar(fp)):
+                        prior[fp] = (st.st_dev, st.st_ino, st.st_size, st.st_mtime_ns)
                         by_sz.setdefault((ext, st.st_size), []).append(fp)
                 except OSError:
                     continue
@@ -1155,12 +1244,18 @@ def _dedup_domain(roots: list[str], label: str, min_bytes: int, apply_mode: bool
                     d_idx = file_index(dup)
                     if d_idx is None or d_idx[0] in seen_fids:
                         continue
+                    if not intacto(master) or not intacto(dup):
+                        continue
                     seen_fids.add(d_idx[0])
+                    candidates.append({"master":strip_lp(master),"duplicate":strip_lp(dup),"bytes":sz})
                     if not apply_mode:
                         linked += 1
                         saved_bytes += psz
                         continue
                     bak = dup + ".dedup_tmp"
+                    if os.path.lexists(lp(bak)) or no_tocar(bak):
+                        failed += 1
+                        continue
                     try:
                         os.rename(lp(dup), lp(bak))
                         if _CreateHardLinkW(lp(dup), lp(master), None):
@@ -1185,6 +1280,7 @@ def _dedup_domain(roots: list[str], label: str, min_bytes: int, apply_mode: bool
     return {
         "domain": label,
         "groups_matched": groups_matched,
+        "candidate_pairs": candidates,
         "linked_or_eligible_files": linked,
         "saved_or_eligible_gb": gb(saved_bytes),
         "failed": failed,
@@ -1323,6 +1419,10 @@ def cmd_verify_shortcuts(args: argparse.Namespace) -> dict[str, Any]:
             subprocess.run(["ie4uinit.exe", "-show"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
             shortcuts = get_desktop_shortcuts()
 
+    if not shortcuts and any(DESKTOP_DIR.glob("*.lnk")):
+        raise RuntimeError("No fue posible leer los accesos directos existentes")
+    scripts = [s for s in shortcuts if s.get("python_script")]
+    bad_scripts = [s for s in scripts if not s["python_script_exists"]]
     bad_targets = [s for s in shortcuts if not s["target_exists"]]
     bad_icons = [s for s in shortcuts if not s["icon_exists"]]
 
@@ -1330,15 +1430,18 @@ def cmd_verify_shortcuts(args: argparse.Namespace) -> dict[str, Any]:
         "command": "verify-shortcuts",
         "total": len(shortcuts),
         "bad_target_count": len(bad_targets),
+        "python_script_count": len(scripts),
+        "bad_python_script_count": len(bad_scripts),
+        "python_scripts": [{"name":s["name"],"script":s["python_script"],"exists":s["python_script_exists"]} for s in scripts],
         "bad_icon_count": len(bad_icons),
         "fixed_icons": fixed,
         "bad_targets": bad_targets,
         "bad_icons": bad_icons,
     }
     write_json(args.output, data)
-    print(f"SHORTCUTS={len(shortcuts)} | BAD_TARGET={len(bad_targets)} | BAD_ICON={len(bad_icons)} | FIXED={len(fixed)}")
+    print(f"SHORTCUTS={len(shortcuts)} | BAD_TARGET={len(bad_targets)} | BAD_ICON={len(bad_icons)} | FIXED={len(fixed)} | PY={len(scripts)} BAD_PY={len(bad_scripts)}")
     for s in bad_targets:
-        print(f"  BAD_TARGET: {s['name']} -> {s['target']}")
+        print(f"  BAD_TARGET: {s['name']} -> {s.get('python_script') or s['target']}")
     for s in bad_icons:
         print(f"  BAD_ICON: {s['name']} -> {s['icon_raw']}")
     print(f"[verify-shortcuts] JSON escrito en: {args.output}")

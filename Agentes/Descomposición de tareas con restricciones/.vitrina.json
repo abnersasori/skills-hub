@@ -1,8 +1,0 @@
-{
-  "titulo": "Descomposición de tareas con restricciones",
-  "descripcion": "Probá Qwen local con una sola orden. La skill divide el trabajo, consulta el modelo y comprueba los resultados con las reglas de cada tarea.",
-  "ejemplo": "Fresno    ·    De 9 a 2 consultas con el mismo pedido y el mismo archivo 3D. Abrí el documental para ver las pruebas y el código.",
-  "acento": "#a6b8ff",
-  "video": "chat gpt/Furniture Design/Fresno - De una orden a la casa completa.mp4",
-  "boton": "Ver documental  ·  5:30"
-}

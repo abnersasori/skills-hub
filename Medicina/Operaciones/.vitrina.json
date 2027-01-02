@@ -1,8 +1,8 @@
 {
  "titulo": "Operaciones",
- "descripcion": "Seguí una intervención desde el problema hasta la recuperación. Cada escena enlaza la anatomía, la acción, la respuesta y el dato que ayuda a interpretarla.",
- "ejemplo": "Bypass coronario   ·   En 11:47, seguí la mamaria hasta la subclavia. Volvé a buscar esa unión cuando cambie de recorrido la punta inferior.",
+ "descripcion": "De la disección real al modelo en Unreal. Seguí una estructura entre sus tejidos, descubrí qué la sostiene y compará el resultado con imágenes médicas.",
+ "ejemplo": "Bypass coronario   ·   Encontrá la arteria junto al esternón en TO01 y TO02. Apartá la cubierta en Campo y seguí el mismo vaso hasta el corazón.",
  "acento": "#5fe3d6",
- "video": "chat gpt/Medicina/Corazón/Bypass coronario/Operación · Un puente para el corazón · Edición integrada.mp4",
- "boton": "Ver el bypass   ·   41:52"
+ "video": "chat gpt/Medicina/Corazón/Bypass coronario/Bypass coronario · Del tórax al corazón.mp4",
+ "boton": "Ver el bypass   ·   45:10"
 }

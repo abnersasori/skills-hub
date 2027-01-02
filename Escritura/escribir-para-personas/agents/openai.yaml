@@ -1,0 +1,4 @@
+interface:
+  display_name: "Escritura para humanos"
+  short_description: "Convertir tus ideas en un relato claro, con gancho y voz propia"
+  default_prompt: "Usá $escribir-para-personas con mi lluvia de ideas. Encontrá el hilo, explicá lo necesario en el momento justo y entregame el borrador para que yo juzgue si suena a mí."

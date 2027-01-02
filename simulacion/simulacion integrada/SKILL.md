@@ -1,17 +1,6 @@
 ---
 name: simulacion-integrada
-description: >-
-  Mega skill maestra del ecosistema Industry Simulator que sintetiza y unifica todas las
-  soluciones de simulacion, fabricacion e ingenieria mediante contratos de datos en nucleo::Bus:
-  reutilizacion parametrizada de encapsulaciones existentes (DriverPasosCnc + stewart_cad::SolverMates
-  con motores comerciales Yaskawa/Delta y guias lineales creadas Hiwin HGR25), Furniture Design
-  (Cabana Alerce detallada + Colonia 209 casas + 137 tableros reales Cocina Estilo E - Casa 7.oglab
-  -> corte CNC -> retiro a tarima -> ensamblaje en fabrica o camion plataforma con 4 ruedas girando
-  -> ensamblaje en Casa 15), Diseno de Moda (Fontabella.oglab completo + Kawabata KES-FB en vivo),
-  Automotive Design (Motor T3 + Elasto-IPC), Rocket Design, Anatomy Astra (Sangre.h 1D + 24 costillas
-  + 512 grupos celulares -> accidente NYC -> ambulancia -> quirofano PBR), Civil Super-BIM,
-  Circuit Design (ngspice 47), Barco CNC FEA, DroneWar, Plataforma Stewart, Micro Duck,
-  motor-grafico-astra (Google Earth + materiales PBR medidos + luz exterior/interior) e higiene de disco.
+description: "Integrar simulación, fabricación e ingeniería en Industry Simulator mediante contratos de datos en nucleo::Bus. reutilizacion parametrizada de encapsulaciones existentes (DriverPasosCnc + stewart_cad::SolverMates con motores comerciales Yaskawa/Delta y guias lineales creadas Hiwin HGR25), Furniture Design (Cabana Alerce detallada + Colonia 209 casas + 137 tableros reales Cocina Estilo E - Casa 7.oglab → corte CNC → retiro a tarima → ensamblaje en fabrica o camion plataforma con 4 ruedas girando → ensamblaje en Casa 15), Diseno de Moda (Fontabella.oglab completo + Kawabata KES-FB en vivo), Automotive Design (Motor T3 + Elasto-IPC), Rocket Design, Anatomy Astra (Sangre.h 1D + 24 costillas + 512 grupos celulares → accidente NYC → ambulancia → quirofano PBR), Civil Super-BIM, Circuit Design (ngspice 47), Barco CNC FEA, DroneWar, Plataforma Stewart, Micro Duck, motor-grafico-astra (Google Earth + materiales PBR medidos + luz exterior/interior) e higiene de disco."
 ---
 
 # Simulación Integrada — Mega Skill de `Industry Simulator`
@@ -29,6 +18,26 @@ Esta **Mega Skill** consolida en una sola especificación coherente la arquitect
 >    - **`CamaraUnificada.h`** → convención orbital única no invertida (`giro -= dx * 0.25f`, `inclina += dy * 0.25f`, zoom logarítmico + `enfocarDesdeOjo` libre de oclusión en calles e interiores).
 
 ---
+
+<!-- contexto-verificado:inicio -->
+
+## La orden de Casa 7 y la entrega en Casa 15
+
+Abrí outputs/Industry_Simulator_14_Apps_e_Interacciones.contratos_bus.json y buscá ultima_orden_cnc. La orden 6 registra Casa 7, 137 piezas, plancha de 2800 × 2070 × 15 mm, modo 1 y destino 15.
+
+En PantallaIndustria.cpp, solicitarCorteFurniture primero crea un pedido en la cola que usa 2440 × 1220 × 18. Luego publica la orden industrial con el otro formato. Conservá el formato del mensaje al repetir esa corrida.
+
+El archivo guarda la última pieza KC07-012 y el camión con orden 1. El ensamblaje informa 137 instaladas sin identificar la orden. Para retomar, guardá el listado original de códigos y UID, la orden y el último evento confirmado por pieza en carga, llegada e instalación.
+
+### Prueba para repetir
+
+Interrumpí el viaje y repetí el último aviso. Compará los tres listados con el original. Cada UID debe figurar una vez por etapa. Duplicar una pieza y omitir otra también suma 137.
+
+> Falta el historial individual de la orden 6.
+
+_Referencias del caso_  `Industry_Simulator_14_Apps_e_Interacciones.contratos_bus.json` · `PantallaIndustria.cpp` · `FabricaCarpinteriaCNC.h` · `FabricaCarpinteriaIndustrialPBR.h` · `BusContratosIndustria.h`
+
+<!-- contexto-verificado:fin -->
 
 ## 1. Bus Formal de Contratos de Datos (`nucleo::Bus` — `BusContratosIndustria.h`) y Barra Única (`1 Botón por App`)
 

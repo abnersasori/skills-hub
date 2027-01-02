@@ -1,11 +1,55 @@
 ---
 name: anatomy-astra-operaciones
-description: "Retomar Anatomy Astra o crear una lección de cirugía en Unreal con continuidad anatómica, instrumental, imágenes clínicas, respuesta fisiológica y fuentes. Usar para el bypass coronario, las capas de la piel, la hemostasia, el realismo de la pared torácica, la comparación con disecciones, la mamaria, la descendente anterior, la manga gástrica y la revisión de operaciones educativas. Incluye el contexto de diseño y una versión portátil del grafo para otros chats."
+description: "Buscar imágenes de disecciones y piezas anatómicas aisladas y recrearlas en 3D en Anatomy Astra. Usar para reconstruir desde fotos reales, comparar Atlas y Campo en Unreal, comprobar lateralidad, soporte, cubiertas, ramas y materiales, enlazar el modelo con tomografía, ecografía, cirugía y el grafo con embeddings. También para enseñar el bypass coronario, arteria mamaria, hemostasia y capas del tórax, pulmón, riñón, manga gástrica, revisar la continuidad de una operación o retomar el documental en otro chat."
 ---
 
 # Anatomy Astra · Operaciones
 
 La prueba que cambió esta clase fue una pregunta del estudiante. **«¿De dónde salió el vaso de la izquierda? ¿Ya estaba en el cuerpo o lo pusieron?»** El primer plano mostraba bien la unión, pero al perder la pared del pecho parecía que el injerto flotaba. Usá la pregunta para decidir qué modelar, dónde mirar y qué debe demostrar la toma siguiente.
+
+## Método 10 · Cómo recrear una pieza a partir de una disección
+
+**Buscá una fotografía donde alguien ya haya aislado la estructura que querés modelar.** Elegí la que deja ver dónde se apoya, de dónde viene y qué tiene al lado. Reproducí primero ese encuadre en Unreal. Después volvé a cubrir la estructura con lo que retiraron para exponerla. El estudiante tiene que poder encontrarla en ambas vistas.
+
+1. **Elegí una duda que se pueda ver.** Si la arteria parece flotar, preguntá qué superficie debería tocar. Buscá en el índice local por pieza, lado y región. En internet probá nombre anatómico + vecino + cara + `cadaveric dissection` o `isolated specimen`. Llegá a la figura original, leé el pie y el método, comprobá autoría, licencia, preparación y orientación.
+2. **Reuní vistas complementarias.** Una pieza aislada para la forma, una toma más abierta para el apoyo, una con la cubierta presente y un segundo ángulo o corte para lo que queda oculto. Si falta una, nombrá la limitación. Una pieza fijada puede orientar el relieve. Para recrear el aspecto vivo buscá además tejido en el campo operatorio.
+3. **Leé antes de modelar.** Marcá ejes del paciente, conexiones, bifurcaciones y un reparo que vayas a reservar para el control. Registrá lo observado, lo retirado y lo inferido por separado. No inventes profundidad en milímetros a partir de una foto ni reflejes la imagen para forzar el lado.
+4. **Recreá sobre la misma anatomía.** Ajustá la cámara y el volumen de soporte antes de texturizar. Conservá la identidad de la pieza en **Atlas** y **Campo**. Sumá fascia, grasa, irregularidad, humedad y sombras de contacto donde la evidencia lo justifique. Verificá de perfil y con luz oblicua que la pieza no atraviese el apoyo ni flote. El tejido que se aparta tiene que poder volver.
+5. **Mostrá cómo comprobarlo.** En la misma vista de Unreal, mantené la imagen al lado del modelo. Señalá el reparo común y la diferencia entre ejemplares. Mostrá el paso de órgano a detalle, apartá la cubierta y restaurala. Pedí reconocer la pieza sin voz, sin pistas y en otro caso. Si falla, guardá la pregunta exacta y qué vista faltó.
+6. **Conectá lo aprendido.** Vinculá foto, figura, pieza, vecino, estado y procedencia. Antes de crear una escena consultá si ya existe. El vector encuentra candidatos. La fuente y la condición de la relación deciden qué se puede afirmar. Si falta evidencia, dejá la duda abierta y especificá cómo contrastarla.
+
+| Para empezar por… | Recurso |
+|---|---|
+| Buscar una foto aislada y reproducir la forma, las capas y el material | [Guía de reconstrucción](references/de-la-diseccion-al-modelo.md) |
+| Ver juntos original y modelo, con el tejido cubierto y apartado | [Ejemplos de pared, coronaria, pulmón y riñón](references/casos-aislados.md) |
+| Abrir los originales autorizados y contrastar sus figuras | [Índice de 19 imágenes y licencias](references/fuentes-disecciones.md) |
+| Volver a la app, consultar el grafo o distribuir nueve investigaciones | [Campo 09 y evidencia](references/campo-y-evidencia.md) |
+
+**Ejercicio para otro chat.** Abrí [TO01](assets/disecciones/to01.png). Buscá el esternón y la arteria torácica interna izquierda (893) que desciende a su lado. Compará [TO02](assets/disecciones/to02.jpg) y [la exposición en Unreal](assets/campo/apartado.png). Decí qué prueba el lado, qué cubre el vaso y cuál es la vena ilustrada. Repetí la lectura en [el hilio pulmonar izquierdo](assets/disecciones/to20.jpg) con otro conjunto de reparos. Hay fotografías de disección y cirugía.
+
+En el paquete descomprimido, `python -B -X utf8 scripts/referencias.py --plantilla TO01` prepara la ficha de trabajo y `python -B -X utf8 scripts/referencias.py --verificar` revisa los archivos. El índice da acceso a 115 láminas, con 19 originales incluidos. En **Operación → Bypass coronario** de `astra-campo-09`, usá **J** para el campo torácico y **I** para las disecciones. Las demás regiones tienen referencias de atlas. Registrá los límites de la edición probada.
+
+Antes de retomar la comprobación histórica que sigue, abrí las fichas portátiles [Pared 43](references/Astra43_pared.md) y [Replicación 44](references/Astra44_replicacion.md). Los números 43 y 44 identifican notas de producción. El método 10 acompaña la aplicación 09.
+
+<!-- contexto-verificado:inicio -->
+
+## Recuperá la escena aunque cambie la numeración de F4
+
+Tomá `Astra44_replicacion.md` como referencia. El método 08 corresponde a la aplicación `astra-corazon-07`. La huella del ZIP acredita el paquete.
+
+Armá una tabla con una fila por edición. En la 07 anotá lección `pared` 1.0, plano `pared_02`, frase 2, inicio local 12,792 s, título «La cara profunda del pecho», figura 1, comando `bypass pared 2` y captura `assets/vistas/02.jpg`.
+
+Para la instalación siguiente registrá versión y huella del ejecutable. Buscá el plano por identidad, texto y figura. Anotá su nuevo ID, frase, tiempo y comando solo tras comprobarlos. Si el plano se dividió, vinculá los destinos por separado y conservá la fila anterior.
+
+### Prueba para repetir
+
+Capturá el origen pausado, el destino abierto con F4 y la vuelta por «Ver cirugía». Compará paso, tiempo, cámara y pausa con la primera captura. Una frase distinta invalida la equivalencia aunque coincida el número.
+
+> Quedan pendientes la equivalencia y las tres capturas de la edición posterior.
+
+_Referencias del caso_  `Astra44_replicacion.md` · `Astra43_pared.md` · [pared.json](<references/pared.json>) · [capturas.json](<assets/vistas/capturas.json>)
+
+<!-- contexto-verificado:fin -->
 
 ## Si este es un chat nuevo
 
@@ -13,13 +57,36 @@ La prueba que cambió esta clase fue una pregunta del estudiante. **«¿De dónd
 2. Si tenés acceso a la PC del proyecto, comprobá el destino de los accesos de escritorio y la aplicación instalada. La rama de trabajo es **Anatomy Astra**, en Unreal. Conservá **Body Design** como referencia. Verificá la función en la edición viva antes de afirmar que está disponible, duplicarla o grabarla.
 3. Consultá primero qué existe. Mostrá el destino, el instante, la conexión con la pregunta y el límite de la evidencia. Reutilizá la pieza y los datos existentes. Si solo recibiste la documentación, distinguí la demostración documentada de una prueba ejecutada en este equipo.
 
-## Si te dieron un minuto de la película
+## Antecedentes · método 08 para la aplicación 07
+
+Primero ubicá la pieza en el cuerpo y la pregunta en un plano. Un acercamiento sirve cuando la persona puede decir **dónde estaba la pieza, qué la sostiene, de dónde recibe algo, dónde lo entrega y qué cambió**. En esta clase se sigue una arteria que ya existía. La mamaria izquierda conserva su nacimiento en la subclavia izquierda. En la vista interna se encuentra a la izquierda del observador. En la frontal, se proyecta a la derecha del observador respecto de la línea media del paciente. Compará las dos cámaras antes de cambiar un lado.
+
+| Si necesitás… | Empezá por… |
+|---|---|
+| Reconocer el vaso en dos imágenes | [Atlas visual con capturas nativas](references/atlas-visual.md) y [regla de orientación](references/vista-orientacion-y-lateralidad.md) |
+| Retomar el documental sin confundir ediciones | [Los 22 planos, sus dos tiempos, voz, evidencia y acción](references/planos-y-tiempos.md) |
+| Reproducir malla, raíz, latido, corte, iluminación o cámaras | [Guía de reconstrucción en Unreal](references/reconstruir-en-unreal.md) · [Lector de geometría](scripts/anatomia.py) |
+| Conectar una intervención con el instrumento y las demás vistas | [Contrato, preguntas y pruebas de transferencia](references/contrato-y-pruebas.md) |
+| Recuperar diagnósticos, desviaciones y controles ya documentados | [Caso coronario](references/coronaria.md) · [Grafo y búsqueda](references/consulta.md) · [Incisión y capilar](references/del-acto-al-detalle.md) |
+
+Si recibiste el ZIP, extraelo con sus subcarpetas y ubicá la terminal en esta carpeta. La retoma mínima usa Python 3.10 o posterior y funciona sin Internet. Con solo el archivo principal podés explicar lo indicado aquí. No afirmes que corriste las pruebas si no recibiste los datos.
+
+~~~powershell
+python -I -B -X utf8 scripts/ensayo.py
+python -I -B -X utf8 scripts/recorrido.py --edicion completa --tiempo 21:44
+python -I -B -X utf8 scripts/anatomia.py --verificar
+python -I -B -X utf8 scripts/consultar.py --criterio 417
+~~~
+
+La clase **Las arterias de la pared torácica** dura 05:01. La película **Del tórax al corazón** dura 45:10. En la película, la pared empieza en 13:08.625, la entrada superior en 16:10.042, la punta cambia de lugar desde 16:51.667, el traslado al corazón comienza en 17:58.583 y la unión se ve en 20:29.375. El recuadro frontal final empieza en **21:39.333**. Recuperalo en Unreal con **F4 → bypass pared 22**. Para la clase corta usá `--edicion pared`. Para obtener simultáneamente el subtítulo y el grafo, usá `scripts/consultar.py --tiempo 21:44 --edicion completa`. En la aplicación, priorizá el comando de la vista para estos dos montajes.
+
+## Minutos de la edición histórica de 41:52
 
 Confirmá la edición. En **Un puente para el corazón · Edición integrada** (41 min 52 s), `--tiempo 11:47` recupera la voz, la ficha y el vínculo con la decisión de montaje. En Anatomy Astra, abrí Operación y escribí `11:47` en la búsqueda. El mismo pasaje de la clase corta **De la pared del pecho al corazón** está cerca de 1:06. Si el lector pregunta por otra edición, usá la frase y dos referencias visibles para identificarla antes de trasladar los tiempos.
 
-## Si la duda aparece mientras se ve el video
+### Consultas de la película anterior
 
-Cuando la pregunta sea «¿eso ya estaba ahí?», identificá sobre la imagen qué está señalando el estudiante. En **Dos caminos hacia un territorio**, el conducto de la izquierda se presenta en **10:41**. Para comprobar de dónde nace, volvé a **11:47**. Luego mirá qué extremo cambia de lugar en **12:55**, cómo llega al corazón en **14:21** y dónde se encuentran los dos caminos por dentro en **17:13**. Cada minuto se puede escribir en **Operación → F4**.
+Cuando la pregunta sea «¿eso ya estaba ahí?», identificá sobre la imagen qué está señalando el estudiante. En **Un puente para el corazón · Edición integrada** (41:52), en **Dos caminos hacia un territorio**, el conducto de la izquierda se presenta en **10:41**. Para comprobar de dónde nace, volvé a **11:47**. Luego mirá qué extremo cambia de lugar en **12:55**, cómo llega al corazón en **14:21** y dónde se encuentran los dos caminos por dentro en **17:13**. Cada minuto se puede escribir en **Operación → F4**.
 
 Para abrir seis pasajes en la misma ventana, escribí `video: índice` en **Operación → F4** y elegí una fila. En el ZIP la misma selección se obtiene con `--video índice --limite 6`, incluso sin los modelos de búsqueda.
 
@@ -42,6 +109,8 @@ Con el paquete, ejecutá `python -B scripts/consultar.py --sugerir dos_vias --fr
 Para encontrar un trayecto entre dos vistas, usá `python -I -B -X utf8 scripts/consultar.py --camino 09:10.144 trayecto/6`. El resultado indica qué página y fila abrir en F4. Con el campo vacío podés moverte con las flechas. Probá `--camino pared/11 borde/19` para enlazar el sangrado del hueso con una vista de la piel. Mirá [cómo se localiza un enlace que falta](references/consulta.md#pedir-un-camino-entre-dos-vistas). Si no hay una ruta visible, comprobá por separado los dos puntos antes de proponer contenido.
 
 ## Cuando preguntan por qué sangra al abrir el tórax
+
+Distinguí el tejido antes de elegir la ampliación. Para la duda «¿por qué sangra si los dos vasos grandes siguen intactos?» mostrá `bypass pared 9`, `bypass pared 10`, `bypass pared 11` y `bypass pared 12`. Pasá de la línea central entre las arterias al borde del hueso esponjoso, y del contacto con la gasa a la observación posterior. El detalle del hueso aparece en **15:28.125** de la película completa. Para la primera gota de piel cuando el hueso sigue entero, compará `bypass borde 12`, `13` y `14` usando el prefijo completo. [Ver las dos caras de la apertura y el acercamiento](references/atlas-visual.md).
 
 Primero mostrá el momento del procedimiento. En la incisión, la punta y el perfil de piel comparten el avance. En **Automático** la primera gota activa el acercamiento y la lección continúa hasta el esternón. En **Paso a paso**, **B** sigue ese punto hasta el capilar y permite regresar al instante de entrada. En la ampliación, `bypass borde 12` abre el paso en cámara lenta y `bypass borde 16` la aspiración. Revisá [Del tórax al capilar](references/del-acto-al-detalle.md) para encontrar los 25 momentos, la preparación de la muestra y los límites de la comparación. El lector portátil acepta `--recorrido --dentro borde` y `--nodo borde --frase 12`.
 
@@ -72,4 +141,4 @@ Usá [la ficha de producción y el control sin sonido](references/produccion.md)
 
 Trabajá con versiones recuperables. Respetá la regla local de limpieza segura de Windows. Ni Flow ni créditos externos. Grabá el modelo de Unreal y su lectura, con voz clara en español y cortes de edición que omitan los menús. Enviá los cuadros directamente al codificador. Guardá los videos en **Videos/chat gpt/Medicina/Órgano/Procedimiento**. Conservá originales, fuentes, índices y entregas. Retirá solo los temporales propios que hayas identificado y cotejado tras verificar el resultado. Al cerrar revisá los accesos del escritorio.
 
-El ZIP sirve para transferir el método y consultar una edición del grafo. El proyecto, las películas, las conversaciones y el modelo de lenguaje permanecen fuera del paquete. Para comprobar la retoma en otro chat, probá las [preguntas de transferencia](references/consulta.md#prueba-en-un-chat-nuevo).
+El ZIP transfiere el método, la muestra de 20 mallas, el sombreado, las referencias de código y dos índices con sus vectores. Incluye las imágenes seleccionadas y la ficha para reconstruirlas. El ejecutable, el proyecto completo, las películas, los pesos de los modelos y las conversaciones permanecen fuera del paquete. Para comprobar la retoma en otro chat, probá las [preguntas de transferencia](references/consulta.md#prueba-en-un-chat-nuevo).
